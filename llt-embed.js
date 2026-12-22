@@ -3,7 +3,7 @@
    and keeps the address in step (#week-2026-12-21, #ep-206, ...) so any view can be linked. */
 (() => {
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
-  const PAGES = { micromaker: ['micro-maker.html?v=1', 'micro/Maker episodes'] };
+  const PAGES = { micromaker: ['micro-maker.html?v=2', 'micro/Maker episodes'] };
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
   class LltEmbed extends HTMLElement {
     connectedCallback() {
