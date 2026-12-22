@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Living Classical backstage</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{color-scheme:light only;--ink:#161616;--mid:#555;--rule:#dcdcdc;--rose:#b8345f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:#fff;color:var(--ink);font:500 16.5px/1.6 Quicksand,Nunito,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-weight:500;font-size:30px;line-height:1.2}h2{font-weight:500;font-size:26px;line-height:1.2}h3{font-weight:600;font-size:17px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.w{max-width:1120px;margin:auto;padding:26px 20px 80px}.mut,.f>p{color:var(--mid)}.btn{min-height:44px;padding:8px 16px;border:1px solid #8a8a8a;border-radius:4px;display:inline-flex;align-items:center;color:inherit;text-decoration:none}.btn:hover{border-color:var(--ink)}.btn.go{background:#23314b;border-color:#23314b;color:#fff}
+.in{width:100%;min-height:46px;border:1px solid #8a8a8a;border-radius:4px;padding:8px 12px;margin-top:6px}
+#gate{max-width:420px;margin:8vh auto}#gate form{margin-top:18px;display:grid;gap:14px}.hd{display:flex;gap:10px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#st{min-height:28px}#st.bad{color:#a3123f;font-weight:600}
+.bk{display:grid;grid-template-columns:250px minmax(0,1fr);gap:36px;margin-top:20px;align-items:start}.ls{max-height:78vh;overflow-y:auto;border-right:1px solid var(--rule);position:sticky;top:16px}.ls button{display:block;width:100%;padding:9px 12px 9px 10px;border-left:3px solid transparent}.ls [aria-pressed=true]{background:#f6f6f6;border-color:var(--rose)}.ls b{font-weight:500;display:block;line-height:1.35}.ls span{font-size:14.5px;color:var(--mid)}
+.f{margin-top:28px}.ed{border:1px solid #8a8a8a;border-radius:4px;padding:10px 12px;margin-top:8px;min-height:130px}.ed p+p{margin-top:10px}
+.drop{position:relative;border:1.5px dashed #8a8a8a;border-radius:4px;padding:18px;margin-top:10px;display:block;cursor:pointer}.drop:hover,.drop.on{border-color:var(--rose);background:#fdf6f8}.drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.sl{display:grid;grid-template-columns:1.91fr .8fr .8fr;gap:14px;margin-top:14px;align-items:start}.sl div{font-size:15px}.sl img{width:100%;border:1px solid #ececec;display:block}.sl .e{background:#f1f1f1;aspect-ratio:4/5}.sl div:first-child .e{aspect-ratio:1200/630}
+.pk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pk button{min-height:42px;padding:6px 14px;border:1px solid #aaa;border-radius:4px}.pk [aria-pressed=true]{background:#23314b;border-color:#23314b;color:#fff}
+@media(max-width:760px){.bk{grid-template-columns:minmax(0,1fr)}.ls{display:flex;max-height:none;overflow-x:auto;border:0;position:static}.ls button{flex:none;width:190px;border-left:0;border-top:3px solid var(--rule)}}
+</style></head><body><div class="w">
+<section id="gate" hidden><h1>Living Classical backstage</h1><form><label>Password<input class="in" id="pw" type="password" autocomplete="current-password" required></label><label><input type="checkbox" id="keep" checked> Keep me signed in on this computer</label><button class="btn go" style="justify-self:start">Open</button></form><p id="gm" role="alert" style="margin-top:14px"></p></section>
+<section id="app" hidden><div class="hd"><div><h1>Living Classical backstage</h1><p id="st" class="mut" role="status"></p></div><div style="display:flex;gap:10px"><a class="btn" id="site" target="_blank" rel="noopener">See the page</a><button class="btn" id="out">Sign out</button></div></div><div class="bk"><div class="ls" id="ls"></div><div id="ed"></div></div></section>
+</div><script>(async () => {
+const STORE = new URLSearchParams(location.search).get('store') === 'local' && location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://living-classical.tylerklinemusic.workers.dev';
+const PAGE = 'living-classical.html', $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const day = s => new Date(s + 'T12:00'), iso = d => d.toLocaleDateString('en-CA'), add = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+const f1 = (s, o) => day(s).toLocaleDateString('en-US', o), wk = s => { const b = add(s, 6), y = s.slice(0, 4) !== b.slice(0, 4); return f1(s, { month: 'long', day: 'numeric' }) + (y ? ', ' + s.slice(0, 4) : '') + (s.slice(5, 7) === b.slice(5, 7) ? '–' : ' – ' + f1(b, { month: 'long' }) + ' ') + day(b).getDate() + ', ' + b.slice(0, 4); };
+const mem = { get: () => { try { return localStorage.lcb || sessionStorage.lcb || ''; } catch { return ''; } }, set: (v, keep) => { try { delete localStorage.lcb; delete sessionStorage.lcb; if (v) (keep ? localStorage : sessionStorage).lcb = v; } catch {} } };
+let key = mem.get(), ver = 'new', D = { v: 1, sheet: '', shows: {} }, SHOWS = [], cur = '', upcoming = {};
+const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const api = (path, o = {}) => fetch(STORE + '/private/' + path, { ...o, headers: { Authorization: 'Bearer ' + encodeURIComponent(key), ...o.headers } });
+const say = (t, bad) => { $('st').textContent = t; $('st').className = bad ? 'bad' : 'mut'; };
+const K = { b: 'Banner', h1: 'Hour 1', h2: 'Hour 2' }, show = d => D.shows[d] ??= {};
+
+// ---------- saving ----------
+let timer, busy = false, again = false, stuck = false;
+const save = (wait = 900) => { if (stuck) return; say('Saving…'); clearTimeout(timer); timer = setTimeout(push, wait); };
+async function push() {
+  if (busy) { again = true; return; } busy = true; timer = 0;
+  try {
+    const r = await api('data', { method: 'PUT', body: JSON.stringify(D), headers: { 'X-Version': ver } });
+    if (r.status === 409) { stuck = true; say('This was changed on another device. Copy anything new you typed, then reload the page.', true); }
+    else if (!r.ok) throw 0; else { ver = r.headers.get('X-Version'); say('Saved. Visitors see changes within a few minutes.'); }
+  } catch { say('That didn’t save. Check your connection; it will try again in a moment.', true); again = false; timer = setTimeout(push, 8000); }
+  busy = false; if (again) { again = false; push(); }
+}
+addEventListener('beforeunload', e => { if (timer || busy) e.preventDefault(); });
+
+// ---------- page ----------
+const url = (s, k) => { const x = D.shows[s.d]?.img?.[k]; return x ? STORE + '/img/' + x : s.c ? `living-classical/${s.d}-${k}.webp` : ''; };
+const need = s => { const n = Object.keys(K).filter(k => url(s, k)).length; return (s.d > TODAY ? 'Coming up · ' : '') + (n === 3 ? 'Collages in' : n ? n + ' of 3 collages' : 'No collages yet'); };
+const label = s => /^S/.test(s.n) ? 'Special ' + s.n.slice(1) : 'Episode ' + s.n;
+const list = () => { const y = $('ls').scrollTop; $('ls').innerHTML = SHOWS.map(s => `<button data-s="${s.d}" aria-pressed="${s.d === cur}"><b>${label(s)}<br>${esc(wk(s.d))}</b><span>${need(s)}</span></button>`).join(''); $('ls').scrollTop = y; };
+let msg = '';
+const slots = s => Object.keys(K).map(k => `<div>${url(s, k) ? `<img src="${esc(url(s, k))}" alt="${K[k]} collage">` : '<div class="e"></div>'}${K[k]}</div>`).join('');
+function editor() {
+  const s = SHOWS.find(x => x.d === cur), x = D.shows[cur] || {}, soon = cur > TODAY, names = [...new Set([...(upcoming[cur] || []), ...(x.early || [])])];
+  $('site').href = PAGE + (soon ? '' : '#week-' + cur);
+  $('ed').innerHTML = `<p class="mut">${label(s)}</p><h2>${esc(wk(cur))}</h2>
+  <section class="f"><h3>Collages</h3><label class="drop" id="dr"><input type="file" id="up" multiple accept="image/*,.zip" aria-label="Add collages"><b>Drop the zip from your Collage Builder</b>, or the images themselves.<br><span class="mut">Several weeks at once is fine. Files named Ep052, Ep053 and so on go to the right episode; anything else goes to this one.</span></label><p id="msg" role="status">${esc(msg)}</p><div class="sl" id="sl">${slots(s)}</div></section>
+  <section class="f"><h3 id="wl">Episode description</h3><p>Paste it from your Google Doc. Italics come along.</p><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="wl" data-k="note">${clean(new DOMParser().parseFromString(x.note || s.x || '', 'text/html').body)}</div></section>
+  ${soon ? `<section class="f"><h3>Coming up</h3><p>Shown during the week before. The rest of the playlist, the collages and the description stay hidden until Sunday.</p><p style="margin-top:14px">Composers to name early</p>${names.length ? `<div class="pk">${names.map(n => `<button data-e="${esc(n)}" aria-pressed="${!!x.early?.includes(n)}">${esc(n)}</button>`).join('')}</div>` : ''}<input class="in" id="more" placeholder="Type a name and press Enter" aria-label="Add a composer by name"><p id="tl" style="margin-top:16px">A few lines about the music</p><div class="ed" style="min-height:70px" contenteditable="true" role="textbox" aria-labelledby="tl" data-k="tease">${esc(x.tease)}</div></section>` : ''}
+  <section class="f"><h3>Mixcloud address</h3><p>Only needed if the player says it can’t find the show. Paste the show’s Mixcloud link.</p><input class="in" id="mix" value="${esc(x.mix ? 'https://www.mixcloud.com/looseleaftransmissions/living-classical-with-tyler-kline-for-' + x.mix + '/' : '')}" placeholder="Worked out from the dates" aria-label="Mixcloud address"></section>
+  <section class="f"><h3>Your scheduler</h3><p>Paste the link to your scheduler sheet once, and upcoming composers appear as buttons. It stays private.</p><input class="in" id="sheet" value="${D.sheet ? 'Connected. Paste a new link to change it.' : ''}" placeholder="https://docs.google.com/spreadsheets/…" aria-label="Scheduler link"></section>`;
+}
+const draw = () => { list(); editor(); };
+function clean(root) {
+  const out = []; let c = ''; const end = () => { if (c.replace(/<[^>]+>/g, '').trim()) out.push('<p>' + c.trim() + '</p>'); c = ''; };
+  const go = (n, it) => { if (n.nodeType === 3) { const x = esc(n.data.replace(/\s+/g, ' ')); c += it && x.trim() ? '<i>' + x + '</i>' : x; return; } if (n.nodeType !== 1 || /^(STYLE|SCRIPT|META|TITLE)$/.test(n.tagName)) return; const st = n.style?.fontStyle, i = st ? st === 'italic' : it || /^(I|EM)$/.test(n.tagName), bl = /^(P|DIV|LI|H\d|BR)$/.test(n.tagName); if (bl) end(); n.childNodes.forEach(x => go(x, i)); if (bl) end(); };
+  go(root, false); end(); return out.join('');
+}
+
+// ---------- collages ----------
+async function size(m, w) {
+  let c = document.createElement('canvas'), k = Math.min(1, w / m.width); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(m, 0, 0, c.width, c.height);
+  const blob = (t, q) => new Promise(r => c.toBlob(r, t, q)); let b = await blob('image/webp', .86); if (b?.type !== 'image/webp') b = await blob('image/jpeg', .88); return b;   // Safari can't write webp
+}
+async function put(d, k, blob) {
+  const name = `${d}-${k}-${[...crypto.getRandomValues(new Uint8Array(6))].map(x => x.toString(16).padStart(2, '0')).join('')}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`;
+  const r = await api('img/' + name, { method: 'PUT', body: blob }); if (!r.ok) throw new Error('upload'); return name;
+}
+async function take(files) {
+  const at = cur, got = [], seen = new Set(), lost = [], tell = t => { msg = t; if ($('msg')) $('msg').textContent = t; }; tell('Reading the files…');
+  for (const f of files) {
+    if (/\.zip$/i.test(f.name)) { try { const z = await JSZip.loadAsync(f); for (const e of Object.values(z.files)) if (!e.dir && !/__MACOSX/.test(e.name) && /\.(png|jpe?g|webp)$/i.test(e.name)) got.push({ n: f.name + ' ' + e.name, l: e.name, b: await e.async('blob') }); } catch { lost.push(f.name); } }
+    else got.push({ n: f.name, l: f.name, b: f });
+  }
+  let i = 0, first = '';
+  for (const g of got) {
+    tell(`Adding ${++i} of ${got.length}…`);
+    const no = g.n.match(/ep\s*0*(\d+)/i), s = no ? SHOWS.find(x => x.n === +no[1]) : SHOWS.find(x => x.d === at); if (!s) { lost.push(g.l); continue; }
+    try {
+      const m = await createImageBitmap(g.b), h = g.l.match(/hour\s*([12])/i), k = h ? 'h' + h[1] : /banner/i.test(g.l) || m.width / m.height > 1.4 ? 'b' : seen.has(s.d + 'h1') ? 'h2' : 'h1';
+      const add = {}; if (k === 'b') { add.b = await put(s.d, 'b', await size(m, 1500)); add.t = await put(s.d, 't', await size(m, 520)); } else add[k] = await put(s.d, k, await size(m, 960));
+      m.close(); show(s.d).img = { ...show(s.d).img, ...add }; seen.add(s.d + k); first ||= s.d; save(0);
+    } catch { lost.push(g.l); }
+  }
+  const w = new Set([...seen].map(x => x.slice(0, 10)));
+  msg = (seen.size ? `Added ${seen.size} ${seen.size === 1 ? 'image' : 'images'} to ${w.size === 1 ? wk([...w][0]) : w.size + ' episodes'}.` : '') + (lost.length ? ` Not added: ${lost.join(', ')}.` : '');
+  if (first && cur === at && w.size === 1) cur = first; draw();
+}
+
+// ---------- upcoming composers, read from the scheduler in this browser ----------
+async function early() {
+  if (!D.sheet) return;
+  try {
+    const q = `select A,B,E where A starts with 'LC-' and B > date '${TODAY}'`, r = await fetch(`https://docs.google.com/spreadsheets/d/${D.sheet}/gviz/tq?tqx=out:json&sheet=Programming%20History&headers=1&tq=${encodeURIComponent(q)}`), t = await r.text();
+    const by = {}; for (const { c } of JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)).table.rows) { const [, y, m, d] = c[1].v.match(/Date\((\d+),(\d+),(\d+)/), n = c[0].v; (by[n] ??= { d: '9', l: [] }); const k = `${y}-${String(+m + 1).padStart(2, '0')}-${d.padStart(2, '0')}`; if (k < by[n].d) by[n].d = k; if (c[2]?.v) by[n].l.unshift(...c[2].v.split(';').map(x => x.trim())); }
+    upcoming = Object.fromEntries(Object.values(by).map(x => [x.d, [...new Set(x.l)]])); if (cur > TODAY) editor();
+  } catch { say('The scheduler couldn’t be read, so type early composers by hand.', true); }
+}
+
+// ---------- start ----------
+async function enter() {
+  let r; try { r = await api('data'); } catch { return gate('The storage can’t be reached. If it isn’t set up yet, do that first.'); }
+  if (r.status === 401) { mem.set(''); return gate(key ? 'That password didn’t match.' : ''); }
+  if (!r.ok) return gate(await r.text());
+  ver = r.headers.get('X-Version') || 'new'; D = await r.json() || D;
+  let p = null; for (const f of ['https://raw.githubusercontent.com/tylerkline-mus/LooseLeafTransmissions/main/living-classical.json', 'living-classical.json']) if (!p) try { p = await (await fetch(f, { cache: 'no-cache' })).json(); } catch {}
+  SHOWS = p.shows.sort((a, b) => a.d < b.d ? 1 : -1); const top = SHOWS[0]; for (let i = 1; add(top.d, 7 * i) <= add(TODAY, 56); i++) SHOWS.unshift({ d: add(top.d, 7 * i), n: top.n + i });
+  cur = SHOWS.findLast(s => s.d > TODAY)?.d || top.d; $('gate').hidden = true; $('app').hidden = false; say('Everything is saved.'); draw(); early();
+}
+function gate(t) { $('app').hidden = true; $('gate').hidden = false; $('gm').textContent = t; }
+$('gate').querySelector('form').onsubmit = e => { e.preventDefault(); key = $('pw').value; mem.set(key, $('keep').checked); $('gm').textContent = 'Opening…'; enter(); };
+$('out').onclick = () => { mem.set(''); location.reload(); };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { cur = b.dataset.s; msg = ''; draw(); scrollTo(0, 0); } else if (b.dataset.e) { const l = show(cur).early ??= [], i = l.indexOf(b.dataset.e); i < 0 ? l.push(b.dataset.e) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); save(); } });
+document.addEventListener('input', e => { const k = e.target.dataset?.k; if (k) { show(cur)[k] = k === 'note' ? clean(e.target) : e.target.textContent.trim(); save(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'more' && e.key === 'Enter' && e.target.value.trim()) { const l = show(cur).early ??= [], v = e.target.value.trim(); if (!l.includes(v)) l.push(v); save(); editor(); $('more').focus(); } });
+document.addEventListener('change', e => {
+  const v = e.target.value; if (e.target.id === 'up' && e.target.files.length) take([...e.target.files]);
+  if (e.target.id === 'mix') { const m = v.match(/tyler-kline-for-([a-z0-9-]+)/i); if (m || !v.trim()) { show(cur).mix = m ? m[1].toLowerCase() : ''; save(); } else say('That doesn’t look like a Living Classical link on Mixcloud.', true); }
+  if (e.target.id === 'sheet') { const m = v.match(/\/d\/([\w-]{20,})/); if (m) { D.sheet = m[1]; save(); early(); e.target.value = 'Connected. Paste a new link to change it.'; } else say('That doesn’t look like a Google Sheets link.', true); }
+});
+document.addEventListener('focusin', e => { if (e.target.id === 'sheet' && D.sheet) e.target.select(); });
+document.addEventListener('paste', e => { const t = e.target.closest?.('.ed'); if (!t) return; e.preventDefault(); const h = e.clipboardData.getData('text/html'), x = e.clipboardData.getData('text/plain'); if (t.dataset.k === 'note') document.execCommand('insertHTML', false, clean(new DOMParser().parseFromString(h || x.split(/\n+/).map(l => '<p>' + esc(l) + '</p>').join(''), 'text/html').body)); else document.execCommand('insertText', false, x); });
+['dragover', 'dragleave', 'drop'].forEach(v => document.addEventListener(v, e => { const r = $('dr'); if (!r) return; if (v !== 'dragleave') e.preventDefault(); r.classList.toggle('on', v === 'dragover' && r.contains(e.target)); if (v === 'drop' && e.dataTransfer.files.length) take([...e.dataTransfer.files]); }));
+key ? enter() : gate('');
+})();</script></body></html>

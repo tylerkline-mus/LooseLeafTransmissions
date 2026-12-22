@@ -5,7 +5,7 @@
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
     micromaker: ['micro-maker.html?v=2', 'micro/Maker episodes'],
-    livingclassical: ['living-classical.html?v=1', 'Living Classical episodes']
+    livingclassical: ['living-classical.html?v=2', 'Living Classical episodes']
   };
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
   class LltEmbed extends HTMLElement {

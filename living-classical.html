@@ -12,7 +12,7 @@ h1,h2,h3,p,ul{margin:0}img{display:block}button,input{font:inherit;color:inherit
 .lk{text-decoration:underline;text-decoration-color:#bbb;text-underline-offset:3px}.lk:hover{color:var(--rose);text-decoration-color:currentColor}.mut{color:var(--mid)}
 h2{font-weight:500;font-size:clamp(25px,3vw,31px);line-height:1.2}h3{font-weight:600;font-size:17px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-nav{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}nav .w{display:flex;gap:0 24px;align-items:center;flex-wrap:wrap}nav button{min-height:54px;border-bottom:2px solid transparent;color:var(--mid)}nav [aria-pressed=true]{color:var(--ink);border-color:var(--rose)}
+nav{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}nav em{font-style:normal}nav .w{display:flex;gap:0 24px;align-items:center;flex-wrap:wrap}nav button{min-height:54px;border-bottom:2px solid transparent;color:var(--mid)}nav [aria-pressed=true]{color:var(--ink);border-color:var(--rose)}
 #q{margin-left:auto;width:300px;min-height:44px;border:1px solid #8a8a8a;border-radius:4px;padding:6px 12px;background:#fff}
 main{padding-block:28px 70px;min-height:60vh}
 .hd{display:flex;gap:12px 24px;justify-content:space-between;align-items:center;flex-wrap:wrap}.ar{display:flex;gap:8px}.ar .btn{padding:0;width:44px;justify-content:center}
@@ -35,14 +35,17 @@ dialog{border:0;padding:0;max-width:min(96vw,1000px);max-height:94vh;background:
 .nm button{display:flex;justify-content:space-between;align-items:baseline;gap:18px}.nm i{font-style:normal;font-size:14px;font-weight:600;color:#47636f;background:#eaf1f4;border-radius:10px;padding:1px 9px}
 .gr small{display:block;color:var(--mid);font-size:14.5px;margin-top:6px}.gr small+b{margin-top:0}
 .ll li{grid-template-columns:36px 92px 292px minmax(0,1fr)}.ll .no{color:var(--mid)}.ll .e2{display:none}
+.top{margin-bottom:22px}.top h1{font-weight:500;font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}.top p{color:var(--mid);font-size:18px}
+.now{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px 36px;align-items:center}.now.lg{grid-template-columns:270px minmax(0,1fr)}.now .pic img{width:100%}.now h2{margin:2px 0 10px}.now .btn{margin-top:14px}.now .who{margin-bottom:16px}
+.find{background:#23314b;color:#fff;margin:34px 0 38px;padding:24px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 36px;align-items:center;border-radius:4px}.find h2{font-size:24px}.find p{color:#d3dae6;margin-top:4px}.find input{width:100%;min-height:54px;border:0;border-radius:4px;padding:8px 16px;background:#fff;color:var(--ink);font-size:18px}
+.sec{margin-top:40px}.sec .hd{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 48px}.two h2{font-size:23px}.two .hd{flex-wrap:nowrap}.two .nm{columns:auto;margin:0}.rec{grid-template-columns:repeat(3,minmax(0,1fr))}
 #ph{height:70px}.mx{width:100%}
 #pl{z-index:3;background:#fff}#pl[hidden]{display:none}#pl iframe{display:block;width:100%;height:70px;border:0}#pl.in{position:absolute}#pl.in .btn{display:none}
 #pl.low:not([hidden]){position:fixed;inset:auto 0 0;background:#f3f5f8;border-top:1px solid #c9ced6;z-index:6;padding:9px 20px;display:grid;grid-template-columns:minmax(0,960px) auto;gap:14px;align-items:center;justify-content:center}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#161616;color:#fff;padding:10px 18px;border-radius:4px;z-index:9;max-width:92vw;overflow-wrap:anywhere}#toast:empty{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){nav .w{gap:0 12px;justify-content:space-between}nav button{font-size:14px;white-space:nowrap;letter-spacing:-.01em}.ll li{grid-template-columns:36px minmax(0,1fr)}.ll .no{display:none}.ll .e2{display:inline;font-weight:600}#pl.low{padding:8px 10px;gap:8px}#pl.low .btn{padding-inline:12px}}
+@media(max-width:760px){nav .w{gap:0 12px;justify-content:space-between}nav em{display:none}.now,.now.lg,.find,.two{grid-template-columns:minmax(0,1fr)}.now.lg .pic{width:150px}.find{padding:20px 18px}.rec{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:14px;white-space:nowrap;letter-spacing:-.01em}.ll li{grid-template-columns:36px minmax(0,1fr)}.ll .no{display:none}.ll .e2{display:inline;font-weight:600}#pl.low{padding:8px 10px;gap:8px}#pl.low .btn{padding-inline:12px}}
 </style></head><body>
-<h1 class="vh">Living Classical with Tyler Kline</h1>
 <nav><div class="w" id="tabs"></div></nav><main class="w" id="v"></main>
 <div id="pl" hidden role="region" aria-label="Player"><div id="fr"></div><button class="btn" id="bx">Close</button></div>
 <dialog id="dl" aria-label="Collage"><form method="dialog"><button class="btn">Close</button></form><img id="di" alt=""></dialog>
@@ -76,7 +79,7 @@ const COMP = [...new Set(PC.flatMap(p => p.by))].sort((a, b) => key(a).localeCom
 const names = s => [...new Set(s.p.flatMap(p => p.by))];
 const feed = s => MIX + 'living-classical-with-tyler-kline-for-' + (s.m || wk(s.d).toLowerCase().replace(' – ', '-').replace('–', '-').replaceAll(',', '').replace(/ /g, '-')) + '/';
 
-let S = { tab: 'week', g: '', lb: '', arch: 'pic', d: NOW.d, hit: -1, q: '' }, also = null;
+let S = { tab: 'home', g: '', lb: '', arch: 'pic', d: NOW.d, hit: -1, q: '' }, also = null;
 
 // ---------- pieces of the page ----------
 const K = { b: 'Banner', h1: 'Hour 1', h2: 'Hour 2' };
@@ -88,10 +91,22 @@ const hour = (s, a, b, n) => `<section class="hr ${s.img['h' + n] ? '' : 'one'}"
 const sup = `<aside class="sp" aria-label="Support the work"><h3>Support the work</h3><p>This work exists because people like you believe contemporary music deserves to be heard. If you’re one of them, consider joining.</p><p>Loose Leaf Transmissions runs on no ads, no institution, no algorithm — only the direct support of listeners who want it to keep going and keep growing.</p><div><a style="background:#4f6c7a" href="https://www.patreon.com/looseleaftransmissions/membership" target="_blank" rel="noopener">Join on Patreon<span>$8 a month or $96 a year</span></a><a style="background:#1a1a1a" href="https://ko-fi.com/looseleaftransmissions" target="_blank" rel="noopener">Leave a tip on Ko-fi<span>Any amount, one time</span></a><a style="background:#fff;color:#1a1a1a;border:1px solid #8a8a8a" href="https://looseleaftransmissions.beehiiv.com/subscribe" target="_blank" rel="noopener">Get the newsletter<span>Weekly and free</span></a></div></aside>`;
 const soon = () => { const n = X.next; if (!n || n.d <= NOW.d || !(n.early?.length || n.tease)) return ''; const l = (n.early || []).map(x => nw(esc(x))); return `<div class="soon"><h3>Coming up ${esc(wk(n.d))}</h3><p>${l.length ? 'Music by ' + l.join(', ') + (l.length > 1 ? ',' : '') + ' and more. ' : ''}${esc(n.tease)}</p></div>`; };
 const player = s => P.live && P.d !== s.d ? `<button class="mx" data-on="${s.d}"><img src="${LOGO}" alt=""><i></i><span><b>Play this episode</b><small>${esc(ep(s))}</small></span><em>MIXCLOUD</em></button>` : `<div id="ph" data-of="${s.d}"></div>`;
+const shows = () => !S.q.trim() && (S.tab === 'week' || S.tab === 'home');                    // pages with a player in them
+const tile = s => `<button data-d="${s.d}"><span class="t ${s.img.t ? '' : 'lo'}"><img src="${esc(s.img.t || LOGO)}" alt="" loading="lazy"></span><small>${ep(s)}</small><b>${esc(wk(s.d))}</b></button>`;
+const lead = () => add(NOW.d, 7) > day(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) ? 'This week’s episode' : 'Most recent episode';
+const count = (attr, l) => `<div class="nm">${l.map(([n, c]) => `<button data-${attr}="${esc(n)}"><span>${esc(n)}</span><i>${c}<span class="vh"> ${c === 1 ? 'piece' : 'pieces'}</span></i></button>`).join('')}</div>`;
+const most = f => { const m = {}; PC.forEach(p => f(p).forEach(n => { if (n) m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8); };
+function home() {
+  const s = NOW, b = s.img.b, sec = (t, tab, all, x) => `<section><div class="hd" style="margin-bottom:14px"><h2>${t}</h2><button class="btn" data-tab="${tab}">${all}</button></div>${x}</section>`;
+  return `<div class="top"><h1>Living Classical</h1><p>With Tyler Kline. Exploring the full spectrum of classical music being made today.</p></div>
+  <section class="now ${b ? '' : 'lg'}"><div class="pic">${b ? im(s, 'b') : `<img src="${LOGO}" alt="Living Classical">`}</div><div><p class="ep">${lead()} · ${ep(s)}</p><h2>${esc(wk(s.d))}</h2><p class="who">Music by ${join(names(s).map(link))}.</p>${player(s)}<button class="btn" data-tab="week">Playlist and notes</button></div></section>
+  <section class="find"><div><h2>Heard something you loved?</h2><p>Search every piece played on the show.</p></div><input id="q2" type="search" placeholder="Piece, composer, performer or label" aria-label="Find a piece, composer, performer, album or label"></section>
+  <div class="sec">${sec('Recent episodes', 'all', `All ${AIR.length} episodes`, `<div class="gr rec">${AIR.slice(1, 7).map(tile).join('')}</div>`)}</div>
+  <div class="sec two">${sec('Most played composers', 'comp', 'All composers', count('g', most(p => p.by))) + sec('Most played labels', 'lab', 'All labels', count('lb', most(p => p.l === 'Self-published' ? [] : [p.l])))}</div>${soon()}`;
+}
 function post(s) {
-  const i = AIR.indexOf(s), b = im(s, 'b'), any = s.img.h1 || s.img.h2, who = `<p class="say">Music by ${join(names(s).map(link))}.</p>`, t = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const lead = i ? '' : add(s.d, 7) > day(t) ? 'This week’s episode: ' : 'Most recent episode: ';
-  return `<article><div class="hd"><div><p class="ep">${ep(s)}</p><h2>${lead}${nw(esc(wk(s.d)))}</h2></div><div class="ar"><button class="btn cp" data-copy="week-${s.d}">Copy link</button><button class="btn" data-d="${AIR[i + 1]?.d || ''}" ${AIR[i + 1] ? '' : 'disabled'} aria-label="Earlier episode">←</button><button class="btn" data-d="${AIR[i - 1]?.d || ''}" ${i ? '' : 'disabled'} aria-label="Later episode">→</button></div></div>${b ? `<div class="hero">${b}</div>` : `<div class="lead logo"><img src="${LOGO}" alt="Living Classical">${who}</div>`}${player(s)}<div class="note">${s.x || (b ? who : '')}</div>${sup}<div class="${any ? '' : 'duo'}">${hour(s, 0, s.h, 1) + hour(s, s.h, 99, 2)}</div>${i ? '' : soon()}</article>`;
+  const i = AIR.indexOf(s), b = im(s, 'b'), any = s.img.h1 || s.img.h2, who = `<p class="say">Music by ${join(names(s).map(link))}.</p>`;
+  return `<article><div class="hd"><div><p class="ep">${ep(s)}</p><h2>${i ? '' : lead() + ': '}${nw(esc(wk(s.d)))}</h2></div><div class="ar"><button class="btn cp" data-copy="week-${s.d}">Copy link</button><button class="btn" data-d="${AIR[i + 1]?.d || ''}" ${AIR[i + 1] ? '' : 'disabled'} aria-label="Earlier episode">←</button><button class="btn" data-d="${AIR[i - 1]?.d || ''}" ${i ? '' : 'disabled'} aria-label="Later episode">→</button></div></div>${b ? `<div class="hero">${b}</div>` : `<div class="lead logo"><img src="${LOGO}" alt="Living Classical">${who}</div>`}${player(s)}<div class="note">${s.x || (b ? who : '')}</div>${sup}<div class="${any ? '' : 'duo'}">${hour(s, 0, s.h, 1) + hour(s, s.h, 99, 2)}</div>${i ? '' : soon()}</article>`;
 }
 const rows = l => l.map(p => `<div class="rs"><div><h3 class="pt">${esc(p.t)}</h3><div class="pc">${esc(p.by.join(' and '))}</div>${perf(p)}${cd(p)}</div><button class="btn" data-d="${p.sh.d}" data-hit="${p.i}">${ep(p.sh)}: ${f1(day(p.sh.d), { month: 'short', day: 'numeric', year: 'numeric' })}</button></div>`).join('');
 const groups = (L, k, attr, num) => { const m = new Map(); L.forEach(n => { let c = k(n)[0]?.toUpperCase() || '#'; if (!/[A-Z]/.test(c)) c = '#'; m.has(c) ? m.get(c).push(n) : m.set(c, [n]); }); return `<div class="jump">${[...m.keys()].map(c => `<button class="lk" data-to="c${c.charCodeAt()}">${c}</button>`).join('')}</div>` + [...m].map(([c, l]) => `<section class="mo" id="c${c.charCodeAt()}"><h2>${c}</h2><div class="nm">${l.map(n => `<button data-${attr}="${esc(n)}"><span>${esc(n)}</span><i>${num(n)}<span class="vh"> ${num(n) === 1 ? 'piece' : 'pieces'}</span></i></button>`).join('')}</div></section>`).join(''); };
@@ -101,19 +116,20 @@ function view() {
   $('tabs').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', !S.q && b.dataset.tab === (S.tab === 'week' && S.d !== NOW.d ? 'all' : S.tab)));
   let h = ''; const q = flat(S.q).split(/\s+/).filter(Boolean);
   if (q.length) { const l = PC.filter(p => q.every(x => p.q.includes(x))); h = `<h2 style="margin-bottom:14px">${l.length} ${l.length === 1 ? 'piece' : 'pieces'} for “${esc(S.q)}”</h2>${rows(l.slice(0, 120)) || '<p>No piece, composer, performer, album or label matches that.</p>'}`; }
+  else if (S.tab === 'home') h = home();
   else if (S.tab === 'week') h = post(by[S.d]);
   else if (S.tab === 'all') {
     const m = new Map(), L = S.arch === 'list'; AIR.forEach(s => { const k = f1(day(s.d), { month: 'long', year: 'numeric' }); m.has(k) ? m.get(k).push(s) : m.set(k, [s]); });
     h = `<div class="hd" style="margin-bottom:14px"><h2>Episode Archive</h2><div class="seg" role="group" aria-label="Archive view"><button data-arch="pic" aria-pressed="${!L}">Collages</button><button data-arch="list" aria-pressed="${L}">List</button></div></div><div class="jump">${[...m.keys()].map((k, i) => `<button class="lk" data-to="m${i}">${k.slice(0, 3)} ${!i || /Dec|Jan/.test(k) ? k.slice(-4) : ''}</button>`).join('')}</div>`
       + (L ? `<ul class="ll">${[...m].map(([, l], i) => l.map((s, j) => `<li ${j ? '' : `id="m${i}"`} data-li="${s.d}"><button class="go" data-on="${s.d}" aria-label="Play ${ep(s)}, ${esc(wk(s.d))}"></button><span class="no">${ep(s)}</span><button class="dt" data-d="${s.d}">${esc(wk(s.d))}</button><span class="mut"><b class="e2">${ep(s)} </b>${esc(names(s).join(', '))}</span></li>`).join('')).join('')}</ul>`
-        : [...m].map(([k, l], i) => `<section class="mo" id="m${i}"><h2>${k}</h2><div class="gr">${l.map(s => `<button data-d="${s.d}"><span class="t ${s.img.t ? '' : 'lo'}"><img src="${esc(s.img.t || LOGO)}" alt="" loading="lazy"></span><small>${ep(s)}</small><b>${esc(wk(s.d))}</b></button>`).join('')}</div></section>`).join(''));
+        : [...m].map(([k, l], i) => `<section class="mo" id="m${i}"><h2>${k}</h2><div class="gr">${l.map(tile).join('')}</div></section>`).join(''));
   }
   else if (S.tab === 'lab' && S.lb) h = `<p><button class="lk" data-lb="">← All labels</button></p><h2 style="margin:10px 0 14px">${esc(S.lb)}</h2>${rows(PC.filter(p => p.l === S.lb))}`;
   else if (S.tab === 'lab') h = '<h2 style="margin-bottom:12px">Labels</h2>' + groups(LAB, flat, 'lb', n => PC.filter(p => p.l === n).length);
   else if (S.g) h = `<p><button class="lk" data-g="">← All composers</button></p><h2 style="margin:10px 0 4px">${esc(S.g)}</h2><p class="mut" id="also" style="margin-bottom:14px">${elsewhere(S.g)}</p>${rows(PC.filter(p => p.by.includes(S.g)))}`;
   else h = '<h2 style="margin-bottom:12px">Composers</h2>' + groups(COMP, key, 'g', n => PC.filter(p => p.by.includes(n)).length);
-  $('v').innerHTML = h + (!q.length && S.tab === 'week' ? '' : sup);
-  if (S.tab === 'week' && !q.length && !P.live) cue(S.d);
+  $('v').innerHTML = h + (!q.length && S.tab === 'week' ? '' : `<div class="sec">${sup}</div>`);
+  if (shows() && !P.live) cue(S.tab === 'home' ? NOW.d : S.d);
   mark(); place(); document.querySelector('.hit')?.scrollIntoView({ block: 'center' });
 }
 
@@ -135,27 +151,28 @@ new ResizeObserver(place).observe($('v')); addEventListener('resize', place);
 
 // ---------- links ----------
 let tt; const toast = t => { $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 4500); };
-const where = () => S.tab === 'week' ? 'week-' + S.d : S.tab === 'all' ? S.arch === 'list' ? 'list' : 'archive' : S.tab === 'lab' ? S.lb ? 'label-' + slug(S.lb) : 'labels' : S.g ? 'with-' + slug(S.g) : 'composers';
+const where = () => S.tab === 'home' ? 'home' : S.tab === 'week' ? 'week-' + S.d : S.tab === 'all' ? S.arch === 'list' ? 'list' : 'archive' : S.tab === 'lab' ? S.lb ? 'label-' + slug(S.lb) : 'labels' : S.g ? 'with-' + slug(S.g) : 'composers';
 const go = () => { const h = where(); try { history.replaceState(null, '', '#' + h); } catch {} if (parent !== self) parent.postMessage({ type: 'where', hash: h }, '*'); };
 const open = () => { S.q = $('q').value = ''; view(); go(); if (S.hit < 0) scrollTo(0, 0); };
 function route(raw) {
-  const h = (raw || '').replace(/^#/, ''), [, k, v] = h.match(/^(week|ep|with|label)-(.+)$/) || []; Object.assign(S, { tab: 'week', d: NOW.d, g: '', lb: '', hit: -1, q: '' }); $('q').value = '';
+  const h = (raw || '').replace(/^#/, ''), [, k, v] = h.match(/^(week|ep|with|label)-(.+)$/) || []; Object.assign(S, { tab: 'home', d: NOW.d, g: '', lb: '', hit: -1, q: '' }); $('q').value = '';
   const s = k === 'week' ? by[v] : k === 'ep' ? AIR.find(x => String(x.n) === v) : null;
-  if (s) S.d = s.d;
+  if (s) { S.tab = 'week'; S.d = s.d; }
+  else if (h === 'this-week') S.tab = 'week';
   else if (k === 'with' && COMP.some(n => slug(n) === v)) { S.tab = 'comp'; S.g = COMP.find(n => slug(n) === v); }
   else if (k === 'label' && LAB.some(n => slug(n) === v)) { S.tab = 'lab'; S.lb = LAB.find(n => slug(n) === v); }
   else if (h === 'archive' || h === 'list') { S.tab = 'all'; S.arch = h === 'list' ? 'list' : 'pic'; }
   else if (h === 'composers') S.tab = 'comp'; else if (h === 'labels') S.tab = 'lab';
   view(); scrollTo(0, 0);
 }
-$('tabs').innerHTML = [['week', 'This week'], ['all', 'Episode Archive'], ['comp', 'Composers'], ['lab', 'Labels']].map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Piece, composer, label…" aria-label="Find a piece, composer, performer, album or label">';
+$('tabs').innerHTML = [['home', 'Home'], ['week', 'This week'], ['all', '<em>Episode </em>Archive'], ['comp', 'Composers'], ['lab', 'Labels']].map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Piece, composer, label…" aria-label="Find a piece, composer, performer, album or label">';
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.im) { $('di').src = by[d.of].img[d.im]; $('di').alt = 'Photo collage, enlarged'; $('dl').showModal(); }
   else if (d.to) { $(d.to).scrollIntoView(); scrollBy(0, -document.querySelector('nav').offsetHeight - 12); }
   else if (d.copy) { const u = PAGE + '#' + d.copy; navigator.clipboard.writeText(u).then(() => toast('Copied: ' + u), () => toast(u)); }
-  else if (d.on) { cue(d.on, true); if (S.tab === 'week' && !S.q) view(); else { mark(); place(); } }
-  else if (b.id === 'bx') { P.live = false; P.d = ''; $('fr').innerHTML = ''; if (S.tab === 'week' && !S.q) { const y = scrollY; S.hit = -1; view(); scrollTo(0, y); } else { mark(); place(); } }
+  else if (d.on) { cue(d.on, true); if (shows()) view(); else { mark(); place(); } }
+  else if (b.id === 'bx') { P.live = false; P.d = ''; $('fr').innerHTML = ''; if (shows()) { const y = scrollY; S.hit = -1; view(); scrollTo(0, y); } else { mark(); place(); } }
   else if (d.d) { S.tab = 'week'; S.d = d.d; S.hit = d.hit ? +d.hit : -1; open(); }
   else if (d.tab) { S.tab = d.tab; S.g = S.lb = ''; S.hit = -1; S.d = NOW.d; open(); }
   else if ('lb' in d) { S.tab = 'lab'; S.lb = d.lb; S.hit = -1; open(); }
@@ -163,6 +180,7 @@ document.addEventListener('click', e => {
   else if (d.arch) { S.arch = d.arch; view(); go(); }
 });
 $('q').oninput = e => { S.q = e.target.value; S.hit = -1; view(); };
+document.addEventListener('input', e => { if (e.target.id !== 'q2' || e.isComposing) return; const q = $('q'); q.value = S.q = e.target.value; q.focus(); S.hit = -1; view(); scrollTo(0, 0); });
 $('dl').onclick = e => { if (e.target === $('dl')) $('dl').close(); };
 addEventListener('hashchange', () => route(location.hash));
 addEventListener('message', e => { if (/^https:\/\/([a-z0-9-]+\.)*looseleaftransmissions\.com$/.test(e.origin) && e.data?.type === 'route') route(e.data.hash); });
