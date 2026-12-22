@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>micro/Maker episodes | Loose Leaf Transmissions</title>
+<meta name="claude:search" content="Working prototype of a listening room for the podcast micro/Maker by Loose Leaf Transmissions. Colored tiles, one per episode, rebuild the show's cover art; browse by week, idea, guest or search, preview next week, and queue episodes in a player bar. Podcast dashboard, episode archive, audio library.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light only;--ink:#1a1a1a;--mid:#555;--rule:#dedede;--deep:#14383a;--gold:#e9ae4a;--link:#1f6a66;--soft:#f1f5f3}
+*{box-sizing:border-box;min-width:0}html{background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:1160px;margin:auto;padding-inline:20px}h1,h2,h3,p{margin:0}
+.btn{min-height:44px;padding:8px 18px;border-radius:3px;font-weight:500;border:1px solid #8a9b98;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1a1a}.btn.go:hover{background:#f4c066}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);color:#fff;padding:22px 0 0}
+
+#mo .nx{aspect-ratio:1;outline:1px dashed #ffffff70;outline-offset:-3px}
+.long{border:1px solid var(--rule);background:var(--soft);border-radius:3px;padding:18px 20px;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}.long h3{font-size:20px;font-weight:500;line-height:1.25}.long p{color:var(--mid)}
+.up{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:6px}.up div{border:1px dashed #8a9b98;border-radius:3px;padding:14px}.up b{font-weight:500;display:block;line-height:1.25;margin:3px 0 5px}.up span{color:var(--mid);font-size:16px;display:block}
+.smp{color:var(--mid);font-size:16px;margin:4px 0 16px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 48px;align-items:center;padding-bottom:18px}
+h1{font-size:clamp(40px,5.4vw,62px);font-weight:300;font-style:italic;line-height:1;letter-spacing:-.01em}
+.sub{margin-top:8px;color:#d5e3df;font-size:17px;max-width:36ch}
+#now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center}
+#now .k{color:var(--gold);font-weight:500}#now h2{font-size:clamp(21px,2.3vw,27px);font-weight:400;line-height:1.15;margin:2px 0 4px;text-wrap:balance}
+#now p{color:#d5e3df}#now .lk{color:#fff}a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}#now .r{display:flex;flex-wrap:wrap;gap:10px}
+header .btn:not(.go){border-color:#7fa09b}header .btn:not(.go):hover{border-color:#fff}
+#mo{display:grid;grid-template-columns:repeat(var(--n,40),minmax(0,1fr))}
+
+#mo button{aspect-ratio:1;transition:opacity .25s;position:relative}#mo .off{opacity:.13}
+#mo button:hover,#mo .on{outline:2px solid #fff;outline-offset:-2px;opacity:1;z-index:1}#mo .wk::after{content:"";position:absolute;inset:34%;background:#fff;border-radius:50%}
+#cap{padding:8px 0 10px;color:#d5e3df;font-size:16px;min-height:42px}
+</style>
+<header><div class="w top"><div><h1>micro/Maker</h1><p class="sub">Short conversations on craft, process and the texture of creative life.</p></div>
+<div id="now" aria-live="polite"></div></div>
+<div id="mo" aria-label="Every episode, oldest to newest"></div><div class="w"><p id="cap"></p></div></header>
+<style>
+nav{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}
+nav .w{display:flex;gap:4px 26px;align-items:center;flex-wrap:wrap}
+nav button{min-height:54px;font-size:18px;border-bottom:3px solid transparent;color:var(--mid)}nav button[aria-pressed=true]{color:var(--ink);border-color:var(--gold);font-weight:500}
+#q{margin-left:auto;width:270px;min-height:42px;border:1px solid #8a9b98;border-radius:3px;padding:6px 12px;background:#fff}
+main{padding-top:22px;min-height:60vh}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hd h2{font-size:clamp(28px,4vw,40px);font-weight:300;line-height:1.1}.hd p{color:var(--mid);margin-top:4px}.hd .r{display:flex;flex-wrap:wrap;gap:10px}
+.sq{width:44px;padding:0;text-align:center;font-size:20px}
+.e{display:grid;grid-template-columns:44px 58px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:13px 0;border-top:1px solid var(--rule)}
+.e .n{height:44px;display:grid;place-items:center;color:#fff;font-weight:500;font-size:15px;text-shadow:0 0 3px #0008,0 1px 2px #0009}
+.pl{width:44px;height:44px;border-radius:50%;border:1px solid #8a9b98;display:grid;place-items:center}.pl:hover,.pl.on{background:var(--gold);border-color:var(--gold)}
+.pl svg{width:16px;height:16px;fill:currentColor}
+.e h3{font-size:19px;font-weight:500;line-height:1.25}.e h3 button{font-weight:500}.e h3 button:hover{text-decoration:underline;text-underline-offset:3px}
+.e p{color:var(--mid);font-size:16px}.lk{color:var(--link);text-decoration:underline;text-decoration-color:#1f6a6655;text-underline-offset:3px}.lk:hover{text-decoration-color:currentColor}
+.tg{display:flex;flex-direction:column;align-items:flex-end;font-size:15px;gap:0 12px;color:var(--mid)}.tg button:hover{color:var(--link);text-decoration:underline}
+.kw{font-size:16px;max-width:76ch;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.kw[data-quiet],.cl{display:none}.open .kw{display:block}.open .cl{display:inline-block;font-size:16px;min-height:32px}.e.open{align-items:start}.up1{margin-bottom:12px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.ch button{min-height:44px;border:1px solid #b9c6c3;border-radius:3px;padding:6px 14px}.ch button:hover{border-color:var(--ink)}.ch span{color:var(--mid);margin-left:6px;font-size:15px}
+.ch [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}.ch [aria-pressed=true] span{color:#d5e3df}
+.pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:30px}.pp button{padding:13px 0;border-top:1px solid var(--rule)}.pp b{font-weight:500;font-size:19px;display:block;line-height:1.3}.pp button:hover b{text-decoration:underline;text-underline-offset:3px}
+.pp small{color:var(--mid);font-size:15px;display:block}.bits{display:flex;margin-top:7px}.bits i{width:16px;height:16px}
+.fl{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.fl select{min-height:44px;border:1px solid #8a9b98;border-radius:3px;padding:6px 10px;background:#fff;font-size:16px;max-width:100%}
+.prev{margin-top:44px}.prev h2{font-size:26px}.none{padding:30px 0;color:var(--mid)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:3px;z-index:20;max-width:92vw;overflow-wrap:anywhere}#toast:empty{display:none}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.top{gap:12px}.sub{display:none}#now .r{grid-column:1/-1}#now .cp{display:none}nav .w{gap:0 18px}nav button{font-size:17px;min-height:48px}#q{width:100%;margin:0 0 10px;order:9}
+.e{grid-template-columns:44px minmax(0,1fr);align-items:start}.e .n{display:none}.tg{grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}}
+</style>
+<nav><div class="w" id="tabs"></div></nav><main class="w" id="v"></main><div id="toast" role="status"></div>
+<style>
+#bar{position:fixed;inset:auto 0 0;background:var(--deep);color:#fff;z-index:10}#bar[hidden]{display:none}
+#bar .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding-block:10px}
+#bar .c{display:flex;gap:6px;align-items:center}#bar .c button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}#bar .c button:hover{background:#ffffff1f}#bar .c .m{background:var(--gold);color:#1a1a1a}#bar .c .m:hover{background:#f4c066}
+#bar svg{width:18px;height:18px;fill:currentColor}#bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}#bs{color:#d5e3df;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sk{width:100%;accent-color:var(--gold);height:20px;margin:0}#sp{border:1px solid #7fa09b;border-radius:3px;min-width:52px;min-height:40px;text-align:center}
+@media(max-width:600px){#bar .w{gap:2px 12px}#bar .c .x{display:none}}
+</style>
+<div id="bar" hidden><div class="w"><div class="c"><button class="x" id="pv" aria-label="Previous"></button><button class="m" id="pp" aria-label="Play or pause"></button><button id="nx" aria-label="Next"></button></div><div><div id="bt"></div><input id="sk" type="range" min="0" value="0" aria-label="Position in episode"><div id="bs"></div></div><button id="sp" aria-label="Playback speed">1×</button></div></div>
+<script>(async () => {
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const PREVIEW = !!window.MM_DATA, PAGE = 'https://www.looseleaftransmissions.com/micromaker';
+const FILES = ['https://raw.githubusercontent.com/tylerkline-mus/LooseLeafTransmissions/main/micro-maker.json', 'micro-maker.json'];   // first one updates soonest
+const ROLE = { 'Anna Huffka': 'hair artist', 'C. Jacqueline Wood': 'filmmaker', 'Sinclaire Marie': 'ceramicist', 'Carlynn Crosby': 'writer', 'Vanessa Ague': 'writer and critic', 'Tyler Kline': 'host' };   // guests who aren't here as composers
+const LAST = { 'Nicolás Lell Benavides': 'Lell Benavides', 'Mahdis Golzar Kashani': 'Golzar Kashani' };
+let D = window.MM_DATA;
+for (const f of FILES) { if (D) break; try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) D = await r.json(); } catch {} }
+if (!D) { $('v').innerHTML = '<p class="none">The episodes couldn’t be loaded just now. Please try again in a minute.</p>'; return; }
+
+// ---------- episodes ----------
+const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase(), slug = s => flat(s).replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const day = s => new Date(s + 'T12:00'), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); }, monday = s => plus(s, -((day(s).getDay() + 6) % 7));
+const fd = (s, o) => day(s).toLocaleDateString('en-US', o || { month: 'short', day: 'numeric', year: 'numeric' });
+const E = D.episodes.map(e => ({ ...e, w: monday(e.d), q: flat([e.n, e.t, e.g, ROLE[e.g], e.x, ...e.i].join(' ')) })), NEXT = D.next.map(e => ({ ...e, w: monday(e.d) }));
+const by = Object.fromEntries(E.map(e => [e.n, e])), W = [...new Set(E.map(e => e.w))], last = g => LAST[g] || g.split(' ').pop();
+const GUESTS = [...new Set(E.map(e => e.g).filter(Boolean))].sort((a, b) => flat(last(a)).localeCompare(flat(last(b))));
+const count = {}; E.forEach(e => e.i.forEach(i => count[i] = (count[i] || 0) + 1));
+const IDEAS = Object.keys(count).sort((a, b) => count[b] - count[a] || a.localeCompare(b));
+const told = g => E.filter(e => e.g === g).sort((a, b) => a.c && b.c ? a.c.localeCompare(b.c) : a.n - b.n);   // excerpt codes follow the original conversation
+const ck = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), tot = l => { const m = Math.round(l.reduce((a, e) => a + e.s, 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
+const cnt = n => n + (n === 1 ? ' episode' : ' episodes'), long = s => Math.floor(s / 3600) ? Math.floor(s / 3600) + ' hr ' + Math.round(s % 3600 / 60) + ' min' : Math.round(s / 60) + ' min';
+const LEN = { s: ['Under 7 minutes', e => e.s < 420], m: ['7 to 12 minutes', e => e.s >= 420 && e.s <= 720], l: ['Over 12 minutes', e => e.s > 720] };
+const TABS = [['week', 'This week'], ['ideas', 'Ideas'], ['guests', 'Guests'], ['all', 'All episodes']];
+const ico = p => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${p}"/></svg>`, PLAY = ico('M3 1l11 7-11 7z'), PAUSE = ico('M3 1h4v14H3zM9 1h4v14H9z'), FWD = ico('M2 1l9 7-9 7zM12 1h2v14h-2z'), BACK = ico('M14 1L5 8l9 7zM2 1h2v14H2z');
+
+let S = { tab: 'week', w: W[0], idea: '', g: '', len: '', q: '', sort: 'new', sel: E[0].n, open: 0 }, shown = [];
+const clear = () => { S.idea = S.g = S.len = S.q = ''; $('q').value = ''; };
+
+// ---------- mosaic: one tile per episode, colored from the cover art, always the same height ----------
+const PAL = '4681754580743c7f723a7f713b7f6f3f7d6a3f7b653f7b67447d667d854c858348838347858345948642a88b3db98f3bc6933bce9540d39442d39146d28e4ad08a4dcd8351ca7f53c77b55437f73417f733a7e70397e703a7f6f3c7f6d3f7d68427c6773855487874a858348888445968541a98c3cba903bc6933bcd9440d29444d39146d28e4bd08b4ecd8751c97f54c57b56c17256357d71357c70357d6f387d6d3a7e6e3c7f6d3d806e6c865b8d8b4b89894a8a8847978941ad8b3bba8f38c7933bcd9440d19443d39248d28f4cd08c51cd8853ca8055c67b56be7556ba6e57327b6f347b6f347d6e377e6e3a7e6e3b806e48836b96915099914c99914a9f9045a88f3ebd9138c89338ce943cd29442d39248d3904dd08c51cd8a56c98157c37d59bd7759b2725aae7059327b6c337c6d357c6e367e70397f6f3b80706c8d64a69850a6974fa7984eac9548bc963cc89439cf943bd29341d39647d3904dd08d53cd8a57c98258c37d5abb7759b4735bad715cac715c357c6b357c6e357d6f367e70397f7144836ea8a05bb4a155b3a054b29f53b19b51c69a41cd983dd2973fd39646d3944dd18e53cd8a57c98259c37e5bbb795cb2735cb2735cab755dab755d357d6c357d6f357e6f367e703c8171959f6cbcaa64baa55fb9a259b8a157bb9f53ca9a47d09742d39646d3944bd29151ce8955ca875ac37f5dba795db2765db1745eb1745eae735dac755e357d6f367e6d367e70418271889b6cbfad67bead68bdac68bbaa65bba55cc59e50cc9c4ad19546d3934ad2904ecf8d54cb8759c4825cba795db3785fb1775eb2755fb2755fb1745eae745f367e6d377f6e5e8e6ea9a769bcae65bea963bfaa65beac66bcab67bda864c8a152ce9a4bd2974ad28f4dd08d52cb8957c5825bbb7c5db3795fb17860b17660b27660b3765fb27660b0756046846f829b6cb5ad68b9ae66b9ab66bbaa64bfa961c0a65fc1a65dc6a158cb9e50d0964ad2934bd1904fcd8954c68159bc7d5eb37b5fb17960b27960b27960b37a62b47761b47a61b28460b0ae68b7af67b7ac67b7ac65b8ad65b8aa65bca761bfa55ec0a55bca9d50ce9a4bd1974bd18f4cce8c52c78457be7c5bb47b5eb17860b27960b37a62b37a62b37a62b28762af9f60ada860b7af67b6ae67b5ad66b6ab65b6ab65b6ab65b9a862c1a456c8a051cf9a4ad1964ad1934ccf8a4ecb8754bf7e58b67a5cb27b5fb27b5fb37c61b37a62b37d62b09060aca45faca75faca75fb7ac64b5ad65b4ac64b4ac64b5aa63b7a85fc1a452c89e4bce994ad19546d2934bd08f4dcc8a51c27f57b7795aaf795eb17a5eb37b5fb47c61b0855fa99658a99e57aba35daba65eaba65eb7ac63b6ab62b5aa63b3ab62b6a75dc0a64fc9a143cf9b42d29944d39647d1934bcf8a4ec78254ba7d5ab3795caf7c5eaf795fb17b60ac855da39958a59a55a89d54aaa25aaaa55daaa55db7ac62b6ab62b6ab60b9a959bea450c9a03fd09837d3973ed49542d2934ad08f4dc98754c18156b57c5bb47c5cb27c5db07b60aa835c9b92549e9756a29856a79c53a99e54a9a15ba9a45cb8ac60b6ad5fb5aa61b9a958c5a241ce9b35d39833d4973cd49644d28e4bce8b51c68356b77d5cae7c5faf7c5fb17e60a9805d958e529790519891519e9756a49954a89c4fa89c4da5994ebbab59baaa59b9a958bda750ca9e38d29730d59433d5983cd39146d18f4ecc8854c2845bb77e5dae7c60ad7d61ae7d61978856908c52928e50958e4f998f4da39448a59244a19245998e45bfa953bfa951bea850c0a448cd9a33d3972ed59433d5933ed39247d19151cb8957c1845cb77f5eb3815fad8160a2855a8e8c538d8b528f8b4f938c4d9c8d44a18d3f9b8c3f908843878546c1a64fc0a54ec0a54cc3a144cf9b32d4972ed59535d5933ed49247d09051cc8a57c2845bb6805daa815eaa855b9d88578f8b548b89518e8a4d958a46998a4094893f8b86437f8347808448c0a651bfa550bfa44dc2a145ce9f32d4972ed59931d6943ed49646d28f4cce8d53c68a56ba8558ae8358a885569c8954908a538e884f8f8849928a448d86428383467981487c82487d8349bda957bca857bba654bea44dca9e38d39d31d59830d69534d4983ed49542d09149ca8e4ac18a4bb8894caa8a4aa08848978a469086488d86478684478484477f83477a814975814e698054b8ac61b7ac62b5aa61baa657c5a243ce9b36d49933d59830d59b35d29436cf943aca923dc28e41b98c3fa88a439d88459288468c85468484488284487d83487f83496b8053477a663e7a6ab5ad66b4ac67b3ab67b8a95cbda452c6a341ce9b35d29c31d19b30ce992fc89632c28f37b78d39ab8a3c9b89419285448783468684478084498084497c844a597f5d3e7a6a3f79693a7a6bb5ad68b5ad67b6ab63b7ab5eb7a85dbaa654c3a144c79d3bc79c37c39936bb9838af903aa18a3f938541878345818348818347848248828449738352447e67377b6b38796a377a6d317b6fb6ae68b7ac65b7ac62b7ab5fb5aa61b8a95cbba654b8a856b8a350b29e4ea8994d9b934b8e8c4a8e87458484487d834a81834a8484497e844c407e69377c6c367b6b377a6d377b6d327c72', col = {};
+$('mo').innerHTML = [...E].reverse().map(e => `<button tabindex="-1" data-sel="${e.n}" aria-label="${e.n}, ${esc(e.t)}"></button>`).join('') + '<span class="nx" aria-hidden="true"></span>'.repeat(NEXT.length);
+const tiles = [...$('mo').querySelectorAll('button')];
+function paint() {
+  const m = $('mo'), all = m.children.length, w = m.clientWidth, max = innerWidth < 760 ? 170 : 150; if (!w) return;
+  let k = 10; while (Math.ceil(all / k) * w / k > max) k++;
+  m.style.setProperty('--n', k);
+  const rows = Math.ceil(all / k), at = v => Math.min(24, Math.floor(v * 25));
+  tiles.forEach((b, i) => { const x = at((i % k + .5) / k), y = at((Math.floor(i / k) + .5) / rows); b.style.background = col[b.dataset.sel] = '#' + PAL.substr((y * 25 + x) * 6, 6); });
+  document.querySelectorAll('[data-c]').forEach(b => b.style.background = col[b.dataset.c]);
+}
+const mark = () => tiles.forEach(b => b.classList.toggle('on', +b.dataset.sel === S.sel));
+
+// ---------- views ----------
+const guest = g => g ? `<button class="lk" data-g="${esc(g)}">${esc(g)}</button>` : '';
+const row = (e, notes = true) => `<div class="e${S.open === e.n ? ' open' : ''}"><button class="pl" data-play="${e.n}" aria-label="Play ${esc(e.t)}">${PLAY}</button><button class="n" data-c="${e.n}" data-sel="${e.n}" aria-label="Show episode ${e.n} at the top">${e.n}</button><div><h3><button data-open="${e.n}" aria-expanded="${S.open === e.n}">${esc(e.t)}</button></h3><p>${guest(e.g)}${e.g ? ' · ' : ''}${fd(e.d)} · ${ck(e.s)}</p><p class="kw"${notes ? '' : ' data-quiet'}>${esc(e.x)}</p><button class="lk cl" data-copy="ep-${e.n}">Copy link to this episode</button></div><div class="tg">${e.i.map(i => `<button data-idea="${esc(i)}">${esc(i)}</button>`).join('')}</div></div>`;
+const cards = l => `<div class="up">${l.map(e => `<div><span>${fd(e.d, { weekday: 'long', month: 'short', day: 'numeric' })}</span><b>${esc(e.t)}</b>${GUESTS.includes(e.g) ? guest(e.g) : `<span>${esc(e.g)}</span>`}</div>`).join('')}</div>`;
+const head = (h, p, btns) => `<div class="hd"><div><h2>${h}</h2><p>${p}</p></div><div class="r">${btns}</div></div>`;
+const pick = (id, all, o, v) => `<select id="${id}" aria-label="${all}"><option value="">${all}</option>${o.map(([k, t]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+const talks = g => D.talks.filter(t => t.g === g).sort((a, b) => a.n - b.n).map(t => `<div class="long"><div><p>Excerpted from the full conversation on music/Maker</p><h3>${esc(t.t)}</h3><p>Episode ${t.n} · ${long(t.s)}</p></div><a class="btn" href="https://www.looseleaftransmissions.com/musicmaker" target="_blank" rel="noopener">Hear it on music/Maker</a></div>`).join('');
+const words = () => flat(S.q).split(/\s+/).filter(Boolean);
+
+function draw() {
+  let h = '', lit = null;
+  $('tabs').querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
+  if (S.tab === 'week') {
+    const i = W.indexOf(S.w), wk = w => E.filter(e => e.w === w).reverse(), l = wk(S.w), nw = plus(S.w, 7), after = wk(nw), rest = NEXT.filter(e => e.w === S.w), soon = NEXT.filter(e => e.w === nw);
+    shown = l;
+    h = head(`Week of ${fd(S.w, { month: 'long', day: 'numeric', year: 'numeric' })}`, `${cnt(l.length)}${rest.length ? ' so far' : ''} · ${tot(l)}`,
+      `<button class="btn sq" data-w="${W[i + 1] || ''}" ${W[i + 1] ? '' : 'disabled'} aria-label="Earlier week">←</button><button class="btn sq" data-w="${W[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Later week">→</button><button class="btn" data-copy="week-${S.w}">Copy link to this week</button><button class="btn go" data-all="1">Play the week</button>`) + l.map(e => row(e)).join('');
+    const part = (t, b) => `<div class="prev"><div class="hd"><h2>${t}</h2></div>${b}</div>`;
+    if (rest.length) h += part('Still to come this week', cards(rest));
+    if (after.length) h += part('The week after', after.map(e => row(e)).join('')); else if (soon.length) h += part('Coming up next week', cards(soon));
+  } else if (S.tab === 'ideas') {
+    h = `<div class="ch">${IDEAS.map(i => `<button data-idea="${esc(i)}" aria-pressed="${S.idea === i}">${esc(i)}<span>${count[i]}</span></button>`).join('')}</div>`;
+    if (S.idea) {
+      shown = lit = E.filter(e => e.i.includes(S.idea)); const n = new Set(shown.map(e => e.g)).size;
+      h += head(esc(S.idea), `${cnt(shown.length)} · ${n} ${n === 1 ? 'guest' : 'guests'} · ${tot(shown)}`, `<button class="btn" data-copy="on-${slug(S.idea)}">Copy link</button><button class="btn go" data-all="1">Play these</button>`) + shown.map(e => row(e)).join('');
+    } else h += '<p class="none">Pick an idea and its episodes light up in the mosaic above.</p>';
+  } else if (S.tab === 'guests' && S.g) {
+    shown = lit = told(S.g); const r = ROLE[S.g];
+    h = `<p class="up1"><button class="lk" data-g="">← All guests</button></p>` + head(esc(S.g), `${r ? r[0].toUpperCase() + r.slice(1) + ' · ' : ''}${cnt(shown.length)}${shown.length > 1 ? ', in the order of the original conversation' : ''} · ${tot(shown)}`,
+      `<button class="btn" data-copy="with-${slug(S.g)}">Copy link</button><button class="btn go" data-all="1">${shown.length > 1 ? 'Play as one conversation' : 'Play'}</button>`) + talks(S.g) + shown.map(e => row(e)).join('');
+  } else if (S.tab === 'guests') {
+    h = head(`${GUESTS.length} guests`, 'Most return for several short episodes. Choose someone to hear them in order.', '') + `<div class="pp">${GUESTS.map(g => { const l = told(g); return `<button data-g="${esc(g)}"><b>${esc(g)}</b><small>${ROLE[g] ? ROLE[g] + ' · ' : ''}${cnt(l.length)} · ${tot(l)}</small><span class="bits">${l.map(e => `<i data-c="${e.n}"></i>`).join('')}</span></button>`; }).join('')}</div>`;
+  } else {
+    const q = words(), f = q.length || S.idea || S.g || S.len;
+    shown = E.filter(e => (!S.idea || e.i.includes(S.idea)) && (!S.g || e.g === S.g) && (!S.len || LEN[S.len][1](e)) && q.every(x => e.q.includes(x)));
+    if (S.sort === 'old') shown.reverse(); if (S.sort === 'short') shown.sort((a, b) => a.s - b.s); if (f) lit = shown;
+    h = `<div class="fl">${pick('fi', 'Any idea', [...IDEAS].sort().map(i => [i, i]), S.idea)}${pick('fg', 'Any guest', GUESTS.map(g => [g, g]), S.g)}${pick('fl', 'Any length', Object.entries(LEN).map(([k, v]) => [k, v[0]]), S.len)}<select id="fs" aria-label="Order">${[['new', 'Newest first'], ['old', 'Oldest first'], ['short', 'Shortest first']].map(([k, t]) => `<option value="${k}"${S.sort === k ? ' selected' : ''}>${t}</option>`).join('')}</select>${f ? '<button class="btn" id="clr">Clear</button>' : ''}</div><div class="hd"><p aria-live="polite">${shown.length ? cnt(shown.length) + ' · ' + tot(shown) : '0 episodes'}</p>${shown.length ? `<div class="r"><button class="btn go" data-all="1">${f ? 'Play these' : 'Play all'}</button></div>` : ''}</div>${shown.map(e => row(e, q.length)).join('') || '<p class="none">Nothing matches all of that. Try taking one filter away.</p>'}`;
+  }
+  $('v').innerHTML = h;
+  const on = lit && new Set(lit.map(e => e.n));
+  tiles.forEach(b => { const e = by[b.dataset.sel]; b.className = (on && !on.has(e.n) ? 'off ' : '') + (S.tab === 'week' && e.w === S.w ? 'wk ' : '') + (S.sel === e.n ? 'on' : ''); });
+  $('cap').textContent = $('cap').dataset.t = on ? `${lit.length} of ${E.length} episodes lit` : `Each tile is an episode: ${E.length} so far, ${Math.round(E.reduce((a, e) => a + e.s, 0) / 3600)} hours, ${GUESTS.length} voices.${NEXT.length ? ' Dashed tiles are coming up.' : ''}`;
+  now(); paint(); icons();
+}
+function now() {
+  const e = by[S.sel], live = cur() === e && !au.paused;
+  $('now').innerHTML = `<div><p class="k">${e === E[0] ? 'Newest episode' : 'Episode ' + e.n} · ${fd(e.d, { month: 'long', day: 'numeric', year: 'numeric' })}</p><h2>${esc(e.t)}</h2><p>${guest(e.g)}${e.g ? ' · ' : ''}${ck(e.s)}</p></div><div class="r"><button class="btn go" data-play="${e.n}" data-word>${live ? 'Pause' : 'Play'}</button><button class="btn cp" data-copy="ep-${e.n}">Copy link</button></div>`;
+}
+
+// ---------- player ----------
+const au = PREVIEW ? silent() : new Audio(); let Q = [], qi = 0;
+const cur = () => Q[qi];
+function silent() {                                                             // stands in for the sound where the page is only being previewed
+  const t = new EventTarget(); Object.assign(t, { paused: true, currentTime: 0, playbackRate: 1, play() { t.paused = false; t.dispatchEvent(new Event('play')); return Promise.resolve(); }, pause() { t.paused = true; t.dispatchEvent(new Event('pause')); } });
+  setInterval(() => { if (t.paused || !cur()) return; t.currentTime += t.playbackRate / 4; t.dispatchEvent(new Event(t.currentTime >= cur().s ? 'ended' : 'timeupdate')); }, 250); return t;
+}
+function start(l, i) {
+  Q = l; qi = i; const e = cur(), r = au.playbackRate;
+  if (PREVIEW) au.currentTime = 0; else au.src = e.a;
+  au.playbackRate = r; S.sel = e.n; mark(); $('bar').hidden = false; $('bt').textContent = e.t; $('sk').max = e.s; $('sk').value = 0; tick();
+  play();
+  if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: e.t, artist: e.g, album: 'micro/Maker', artwork: [{ src: new URL('assets/micro-maker-cover-512.jpg', location.href).href, sizes: '512x512', type: 'image/jpeg' }] });
+}
+const play = () => au.play().catch(x => { if (x.name !== 'AbortError') toast('That episode wouldn’t play. Try again in a moment.'); });
+const icons = () => { const e = cur(), live = e && !au.paused; $('pp').innerHTML = live ? PAUSE : PLAY; document.querySelectorAll('.pl').forEach(b => { const c = !!e && +b.dataset.play === e.n; b.classList.toggle('on', c); b.innerHTML = c && live ? PAUSE : PLAY; }); };
+const tick = () => { const e = cur(), n = Q[qi + 1]; if (!e) return; $('bs').textContent = `${PREVIEW ? 'Silent preview · ' : ''}${ck(au.currentTime)} / ${ck(e.s)} · ${e.g}${n ? ' · Next: ' + n.t : ''}`; if (document.activeElement !== $('sk')) $('sk').value = au.currentTime; };
+const next = () => Q[qi + 1] && start(Q, qi + 1), prev = () => au.currentTime > 5 || !qi ? (au.currentTime = 0, tick()) : start(Q, qi - 1), toggle = () => au.paused ? play() : au.pause();
+['play', 'pause'].forEach(t => au.addEventListener(t, () => { icons(); now(); }));
+au.addEventListener('timeupdate', tick); au.addEventListener('ended', () => { if (Q[qi + 1]) next(); else { au.pause(); au.currentTime = 0; tick(); } });
+au.addEventListener('error', () => { au.pause(); if (au.src) toast('That episode wouldn’t play. Try again in a moment.'); });
+au.addEventListener('loadedmetadata', () => { if (isFinite(au.duration)) $('sk').max = au.duration; });
+if ('mediaSession' in navigator) for (const [k, f] of [['play', play], ['pause', () => au.pause()], ['previoustrack', prev], ['nexttrack', next]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
+$('pv').innerHTML = BACK; $('nx').innerHTML = FWD; $('pv').onclick = prev; $('nx').onclick = next; $('pp').onclick = toggle;
+$('sk').oninput = e => { au.currentTime = +e.target.value; tick(); }; $('sk').onchange = () => $('sk').blur();
+$('sp').onclick = () => { const r = [1, 1.25, 1.5, 2]; au.playbackRate = r[(r.indexOf(au.playbackRate) + 1) % 4]; $('sp').textContent = au.playbackRate + '×'; };
+
+// ---------- links ----------
+let tt; const toast = t => { $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 4500); };
+const go = h => { try { history.replaceState(null, '', '#' + h); } catch {} if (parent !== self) parent.postMessage({ type: 'where', hash: h }, '*'); };
+const up = () => { const t = document.querySelector('header').offsetHeight; if (scrollY > t) scrollTo(0, t); };
+function route(raw) {
+  const h = (raw || '').replace(/^#/, ''), [, k, v] = h.match(/^(ep|week|on|with)-(.+)$/) || []; clear(); S.open = 0;
+  if (k === 'ep' && by[+v]) { S.tab = 'week'; S.sel = S.open = +v; S.w = by[+v].w; }
+  else if (k === 'week' && W.includes(v)) { S.tab = 'week'; S.w = v; S.sel = E.find(e => e.w === v).n; }
+  else if (k === 'on' && IDEAS.some(i => slug(i) === v)) { S.tab = 'ideas'; S.idea = IDEAS.find(i => slug(i) === v); }
+  else if (k === 'with' && GUESTS.some(g => slug(g) === v)) { S.tab = 'guests'; S.g = GUESTS.find(g => slug(g) === v); S.sel = told(S.g)[0].n; }
+  else { S.tab = TABS.some(t => t[0] === h) ? h : 'week'; S.w = W[0]; }
+  draw();
+}
+$('tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Search names, places, pieces" aria-label="Search episodes">';
+$('q').oninput = e => { S.q = e.target.value; if (S.tab !== 'all') { S.idea = S.g = S.len = ''; S.tab = 'all'; } draw(); };
+document.addEventListener('change', e => { const k = { fi: 'idea', fg: 'g', fl: 'len', fs: 'sort' }[e.target.id]; if (k) { S[k] = e.target.value; draw(); $(e.target.id).focus(); } });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.play) { const e = by[d.play]; if (cur() === e) return toggle(); return shown.includes(e) ? start([...shown], shown.indexOf(e)) : start([e], 0); }
+  if (d.all) return shown.length && start([...shown], 0);
+  if (d.copy) { const u = PAGE + '#' + d.copy; return void navigator.clipboard.writeText(u).then(() => toast('Copied: ' + u), () => toast(u)); }
+  if (d.open) { const r = b.closest('.e'), o = r.classList.toggle('open'); S.open = o ? +d.open : 0; b.setAttribute('aria-expanded', o); return; }
+  if (d.sel) { S.sel = +d.sel; mark(); now(); if (!b.closest('#mo')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+  if (d.tab) { clear(); S.tab = d.tab; S.w = W[0]; go(d.tab); }
+  else if ('idea' in d) { const i = S.tab === 'ideas' && S.idea === d.idea ? '' : d.idea; clear(); S.tab = 'ideas'; S.idea = i; go(i ? 'on-' + slug(i) : 'ideas'); }
+  else if ('g' in d) { clear(); S.tab = 'guests'; S.g = d.g; if (d.g) S.sel = told(d.g)[0].n; go(d.g ? 'with-' + slug(d.g) : 'guests'); }
+  else if (d.w) { S.w = d.w; go('week-' + d.w); }
+  else if (b.id === 'clr') clear(); else return;
+  S.open = 0; draw(); up();
+});
+$('mo').onmouseover = e => { const x = by[e.target.dataset.sel]; if (x) $('cap').textContent = `${x.n}. ${x.t}${x.g ? ', ' + x.g : ''}`; }; $('mo').onmouseleave = () => $('cap').textContent = $('cap').dataset.t;
+addEventListener('hashchange', () => route(location.hash));
+addEventListener('message', e => { if (/^https:\/\/([a-z0-9-]+\.)*looseleaftransmissions\.com$/.test(e.origin) && e.data && e.data.type === 'route') route(e.data.hash); });
+route(location.hash);
+const ro = new ResizeObserver(paint); ro.observe($('mo'));
+})();</script></body></html>
