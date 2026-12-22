@@ -1,0 +1,32 @@
+name: Update Living Classical episodes
+on:
+  schedule:
+    - cron: '41 * * * *'      # every hour
+  workflow_dispatch:
+  push:
+    paths: [scripts/build_living_classical.py, .github/workflows/living-classical.yml]
+permissions:
+  contents: write
+concurrency: living-classical
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            /living-classical.json
+          sparse-checkout-cone-mode: false
+      - run: pip install --quiet openpyxl
+      - run: python3 scripts/build_living_classical.py
+        env:
+          LC_SHEET_ID: ${{ secrets.LC_SHEET_ID }}
+      - name: Save if anything changed
+        run: |
+          git add living-classical.json
+          git diff --cached --quiet && exit 0
+          git config user.name "Living Classical updater"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Living Classical episodes"
+          git pull --rebase && git push
