@@ -1,32 +1,53 @@
 /* Loose Leaf Transmissions: one Wix custom element (tag name: llt-embed).
-   It looks at the page's address, loads the matching page from GitHub, fills the window under the menu,
-   and keeps the address in step (#week-2026-12-21, #ep-206, ...) so any view can be linked. */
+   It looks at the page's address, loads the matching page from GitHub,
+   and keeps the address in step (#week-2026-12-21, #ep-206, ...) so any view can be linked.
+   On a computer the page fills the window under the menu and scrolls inside it.
+   On a phone the frame is as tall as its content, so the whole Wix page scrolls as usual, and the tabs
+   and the player are drawn here, over the page, because nothing inside the frame can stay in place. */
 (() => {
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
-    micromaker: ['micro-maker.html?v=3', 'micro/Maker episodes'],
-    livingclassical: ['living-classical.html?v=3', 'Living Classical episodes']
+    micromaker: ['micro-maker.html?v=4', 'micro/Maker episodes', 'Jost', '#e9ae4a'],
+    livingclassical: ['living-classical.html?v=4', 'Living Classical episodes', 'Quicksand', '#b8345f']
   };
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
+  const ICON = { play: 'M3 1l11 7-11 7z', pause: 'M3 1h4v14H3zM9 1h4v14H9z', next: 'M2 1l9 7-9 7zM12 1h2v14h-2z' };
+  const svg = p => `<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
+  const css = (font, on) => `
+.llt-o,.llt-o *{box-sizing:border-box}.llt-o{position:fixed;left:0;right:0;z-index:99990;font:500 16px/1.35 ${font},sans-serif;color:#1a1a1a;-webkit-text-size-adjust:100%}.llt-o[hidden]{display:none!important}
+.llt-o button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}.llt-o button:focus-visible,.llt-o input:focus-visible{outline:3px solid ${on};outline-offset:2px}
+.llt-tabs{top:0;background:#fff;border-bottom:1px solid #dedede;display:flex;justify-content:space-between;align-items:stretch;padding:0 14px}
+.llt-tabs button{height:46px;min-width:38px;font-size:15px;color:#555;white-space:nowrap;border-bottom:3px solid transparent}.llt-tabs button[aria-pressed=true]{color:#1a1a1a;border-color:${on}}.llt-tabs svg{display:block;margin:auto}
+.llt-bar{bottom:0;background:#14383a;color:#fff;padding:6px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template:"s s s s" 24px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;align-items:center}
+.llt-bar .m{grid-area:m;width:48px;height:48px;border-radius:50%;background:#e9ae4a;color:#1a1a1a;display:grid;place-items:center}.llt-bar .n{grid-area:n;width:44px;height:44px;display:grid;place-items:center}.llt-bar .n:disabled{opacity:.35}
+.llt-bar .x{grid-area:x;height:44px;border:1px solid #7fa09b;border-radius:3px;text-align:center}.llt-bar input{grid-area:s;width:100%;height:24px;margin:0;accent-color:#e9ae4a}
+.llt-bar b,.llt-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.llt-bar b{grid-area:t;font-weight:500}.llt-bar span{grid-area:u;font-size:14px;color:#d5e3df}
+.llt-mix{bottom:0;background:#f3f5f8;border-top:1px solid #c9ced6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.llt-mix iframe{display:block;width:100%;height:70px;border:0}.llt-mix button{height:44px;padding:0 12px;border:1px solid #8a8a8a;border-radius:4px}
+.llt-toast{bottom:130px;margin:auto;width:max-content;max-width:90vw;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:3px;overflow-wrap:anywhere}
+.llt-pic{top:0;bottom:0;background:#000d;display:grid;place-items:center;padding:12px}.llt-pic img{max-width:100%;max-height:100%}`;
+
   class LltEmbed extends HTMLElement {
     connectedCallback() {
       if (this.frame) return;
       this.style.display = 'block'; this.style.width = '100%';
       const live = /(^|\.)looseleaftransmissions\.com$/.test(location.hostname);
-      const page = PAGES[this.getAttribute('page') || (live ? location.pathname.split('/')[1].toLowerCase() : '')];
+      const page = this.page = PAGES[this.getAttribute('page') || (live ? location.pathname.split('/')[1].toLowerCase() : '')];
       if (!page) {
         this.innerHTML = '<p style="margin:0;padding:24px;background:#f1f5f3;color:#1a1a1a;font:16px/1.5 sans-serif">This space fills in on the published page.</p>';
         return;
       }
+      const flow = this.flow = innerWidth <= 760;                             // decided once, so turning the phone never reloads the player
       const f = this.frame = document.createElement('iframe');
-      f.src = BASE + page[0] + good(location.hash); f.title = page[1]; f.allow = 'autoplay; encrypted-media; clipboard-write';
-      f.style.cssText = 'display:block;width:100%;border:0;background:#fff;height:700px';
+      f.src = BASE + page[0] + (flow ? '&flow=1' : '') + good(location.hash); f.title = page[1]; f.allow = 'autoplay; encrypted-media; clipboard-write';
+      f.style.cssText = 'display:block;width:100%;border:0;background:#fff;height:' + (flow ? innerHeight : 700) + 'px';
+      if (flow) f.setAttribute('scrolling', 'no');
       this.replaceChildren(f);
       this.fit = () => {
-        if (innerWidth <= 760) {                                               // phones: use the whole width, whatever margins Wix gives this element
+        if (flow) {                                                            // use the whole width, whatever margins Wix gives this element
           this.style.marginLeft = '0'; this.style.width = '100%';
           const wide = document.documentElement.clientWidth, left = this.getBoundingClientRect().left;
           if (this.offsetWidth < wide - 1) { this.style.width = wide + 'px'; this.style.maxWidth = 'none'; this.style.marginLeft = -left + 'px'; }
+          return this.pin();
         }
         const top = this.getBoundingClientRect().top + scrollY, room = Math.floor(innerHeight - top), full = room >= 420;
         const h = (full ? room : Math.max(420, innerHeight)) + 'px';
@@ -34,23 +55,32 @@
         this.lock(full);
       };
       this.hear = e => {
-        if (e.origin !== FROM || !e.data || e.data.type !== 'where') return;
-        const live = [...this.querySelectorAll('iframe')].find(x => x.contentWindow === e.source);   // Wix can redraw this element
-        if (!live) return;
-        this.frame = live;
-        const h = good('#' + e.data.hash);
-        try { if (location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch {}
+        if (e.origin !== FROM || !e.data) return;
+        const from = [...this.querySelectorAll('iframe')].find(x => x.contentWindow === e.source);   // Wix can redraw this element
+        if (!from) return;
+        this.frame = from;
+        if (e.data.type === 'where') {
+          const h = good('#' + e.data.hash);
+          try { if (location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch {}
+        } else if (flow) this.draw(e.data);
       };
-      this.hash = () => this.frame.contentWindow.postMessage({ type: 'route', hash: good(location.hash) }, FROM);
+      this.hash = () => this.tell({ type: 'route', hash: good(location.hash) });
       addEventListener('resize', this.fit); addEventListener('message', this.hear); addEventListener('hashchange', this.hash);
+      if (flow) {
+        this.o = {}; this.pin = this.pin.bind(this); addEventListener('scroll', this.pin, { passive: true });
+        const l = this.o.font = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${page[2]}:wght@400;500;600&display=swap`;
+        const s = this.o.css = document.createElement('style'); s.textContent = css(page[2], page[3]); document.head.append(l, s);
+      }
       this.watch = new ResizeObserver(this.fit); this.watch.observe(document.body);
       this.fit();
     }
     disconnectedCallback() {
       if (!this.frame) return;
       removeEventListener('resize', this.fit); removeEventListener('message', this.hear); removeEventListener('hashchange', this.hash);
+      if (this.flow) { removeEventListener('scroll', this.pin); Object.values(this.o).forEach(x => x.remove()); document.body.style.paddingBottom = ''; }
       this.watch.disconnect(); this.lock(false); this.frame = null;
     }
+    tell(m) { this.frame.contentWindow.postMessage(m, FROM); }
     lock(on) {                                                                 // one scroll area: the episode page, not the Wix page around it
       if (on === !!this.still) return;
       if (on) {
@@ -59,6 +89,55 @@
         this.still.textContent = 'html,body{overflow:hidden!important}';
         document.head.append(this.still);
       } else { this.still.remove(); this.still = null; }
+    }
+
+    // ---------- phones only ----------
+    part(name, cls, html) {
+      if (this.o[name]) return this.o[name];
+      const d = this.o[name] = document.createElement('div'); d.className = 'llt-o ' + cls; d.innerHTML = html || ''; document.body.append(d);
+      if (name === 'bar' || name === 'mix') document.body.style.paddingBottom = '110px';   // so the end of the page isn't covered
+      return d;
+    }
+    under() {                                                                  // if the Wix menu is ever set to stay put, sit just below it
+      const m = document.getElementById('SITE_HEADER')?.getBoundingClientRect();
+      return m && scrollY > m.height && m.top >= -1 && m.top < 40 ? Math.max(0, m.bottom) : 0;
+    }
+    pin() {
+      const t = this.o.tabs; if (!t || !this.frame) return;
+      const r = this.frame.getBoundingClientRect(), u = this.under();
+      t.hidden = !(r.top + this.nav < u && r.bottom > u + 120); t.style.top = u + 'px';
+    }
+    draw(d) {
+      if (d.type === 'size' && d.h > 0) {
+        this.frame.style.height = Math.min(200000, d.h) + 'px'; this.nav = +d.nav || 0;
+        const t = this.part('tabs', 'llt-tabs');
+        const key = JSON.stringify(d.tabs);
+        if (key !== this.key) {
+          this.key = key;
+          t.replaceChildren(...d.tabs.map(([k, label, on]) => { const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', !!on); b.onclick = () => this.tell({ type: 'do', a: 'tab', v: k }); return b; }));
+          const q = document.createElement('button'); q.setAttribute('aria-label', 'Search'); q.onclick = () => this.tell({ type: 'do', a: 'find' });
+          q.innerHTML = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>'; t.append(q);
+        }
+        this.pin();
+      } else if (d.type === 'jump') {                                          // past: only when the visitor has scrolled beyond that point
+        const nav = d.y > this.nav + 60 ? 47 : 0, y = Math.max(0, this.frame.getBoundingClientRect().top + scrollY + (+d.y || 0) - nav - this.under());
+        if (!d.past || scrollY > y) scrollTo(0, y);
+      } else if (d.type === 'toast') {
+        const t = this.part('toast', 'llt-toast'); t.setAttribute('role', 'status'); t.textContent = d.t; t.hidden = false; clearTimeout(this.tt); this.tt = setTimeout(() => t.hidden = true, 4500);
+      } else if (d.type === 'pic' && /^https:\/\//.test(d.src)) {
+        const t = this.part('pic', 'llt-pic', '<img alt="Photo collage, enlarged"><button style="position:absolute;top:10px;right:10px;height:44px;padding:0 16px;background:#fff;border-radius:4px">Close</button>');
+        t.firstChild.src = d.src; t.hidden = false; t.onclick = () => t.hidden = true; t.lastChild.focus({ preventScroll: true });
+      } else if (d.type === 'mix' && /^https:\/\/player-widget\.mixcloud\.com\//.test(d.src)) {
+        const t = this.part('mix', 'llt-mix', '<div></div><button>Close</button>'), f = document.createElement('iframe');
+        f.allow = 'autoplay; encrypted-media; clipboard-write'; f.title = d.t; f.src = d.src; t.firstChild.replaceChildren(f); t.hidden = false;
+        t.lastChild.onclick = () => { t.firstChild.replaceChildren(); t.hidden = true; this.tell({ type: 'do', a: 'closed' }); };
+      } else if (d.type === 'player') {
+        const t = this.part('bar', 'llt-bar', `<input type="range" min="0" step="1" aria-label="Position in episode"><button class="m"></button><b></b><span></span><button class="n" aria-label="Next">${svg(ICON.next)}</button><button class="x" aria-label="Playback speed"></button>`);
+        const [sk, m, b, s, n, x] = t.children, go = (a, v) => this.tell({ type: 'do', a, v });
+        if (!m.onclick) { t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Player'); m.onclick = () => go('toggle'); n.onclick = () => go('next'); x.onclick = () => go('speed'); sk.oninput = () => { this.held = Date.now(); }; sk.onchange = () => { this.held = 0; go('seek', +sk.value); }; }
+        if (this.playing !== d.on) { this.playing = d.on; m.innerHTML = svg(d.on ? ICON.pause : ICON.play); m.setAttribute('aria-label', d.on ? 'Pause' : 'Play'); }
+        b.textContent = d.t; s.textContent = d.s; n.disabled = !d.next; x.textContent = d.rate + '\u00d7'; sk.max = d.max; if (!(this.held > Date.now() - 3000)) sk.value = d.at;
+      }
     }
   }
   if (!customElements.get('llt-embed')) customElements.define('llt-embed', LltEmbed);

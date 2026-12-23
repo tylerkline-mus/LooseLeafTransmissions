@@ -75,6 +75,7 @@ main{padding-top:22px;min-height:60vh}
 </style>
 <div id="bar" hidden><div class="w"><div class="c"><button class="x" id="pv" aria-label="Previous"></button><button class="m" id="pp" aria-label="Play or pause"></button><button id="nx" aria-label="Next"></button></div><div><div id="bt"></div><input id="sk" type="range" min="0" value="0" aria-label="Position in episode"><div id="bs"></div></div><button id="sp" aria-label="Playback speed">1×</button></div></div>
 <style>
+html.flow,html.flow body{overflow:hidden;min-height:0}html.flow body{padding-bottom:28px!important}html.flow nav{position:static}html.flow main{min-height:0}html.flow #bar{display:none}
 .sm,#c2,#qb{display:none}.ar{display:flex;gap:10px}
 @media(max-width:760px){
 .lg{display:none}.sm{display:inline}p.sm{display:block}body{font-size:16px;padding-bottom:120px}.w{padding-inline:16px}
@@ -106,6 +107,12 @@ const LAST = { 'Nicolás Lell Benavides': 'Lell Benavides', 'Mahdis Golzar Kasha
 let D = window.MM_DATA;
 for (const f of FILES) { if (D) break; try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) D = await r.json(); } catch {} }
 if (!D) { $('v').innerHTML = '<p class="none">The episodes couldn’t be loaded just now. Please try again in a minute.</p>'; return; }
+
+// ---------- on phones the Wix page does the scrolling: this frame is as tall as its content, and llt-embed.js draws the tabs and player over the page ----------
+const FLOW = parent !== self && new URLSearchParams(location.search).has('flow'), out = m => parent.postMessage(m, '*');
+if (FLOW) document.documentElement.classList.add('flow');
+const jump = (y, past) => FLOW ? out({ type: 'jump', y, past: !!past }) : scrollTo(0, y);
+const outerTabs = () => { if (!FLOW) return; const n = document.querySelector('nav'), t = $('tabs').firstElementChild; out({ type: 'size', h: Math.ceil(document.body.offsetHeight), nav: n.offsetTop, tabs: [...$('tabs').querySelectorAll('[data-tab]')].map(b => [b.dataset.tab, [...b.childNodes].filter(x => x.nodeName !== 'EM').map(x => x.textContent).join('').replace('All episodes', 'All'), b.getAttribute('aria-pressed') === 'true']) }); };
 
 // ---------- episodes ----------
 const flat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase(), slug = s => flat(s).replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -185,7 +192,7 @@ function draw() {
   $('cap').textContent = $('cap').dataset.t = on ? `${lit.length} of ${E.length} episodes lit` : `Each tile is an episode: ${E.length} so far, ${Math.round(E.reduce((a, e) => a + e.s, 0) / 3600)} hours, ${GUESTS.length} voices.${NEXT.length ? ' Dashed tiles are coming up.' : ''}`;
   $('c2').textContent = on ? `${lit.length} of ${E.length} lit` : `${E.length} episodes`;
   document.body.dataset.tab = S.tab;
-  now(); paint(); icons();
+  now(); paint(); icons(); outerTabs();
 }
 function now() {
   const e = by[S.sel], live = cur() === e && !au.paused;
@@ -207,8 +214,9 @@ function start(l, i) {
   if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: e.t, artist: e.g, album: 'micro/Maker', artwork: [{ src: new URL('assets/micro-maker-cover-512.jpg', location.href).href, sizes: '512x512', type: 'image/jpeg' }] });
 }
 const play = () => au.play().catch(x => { if (x.name !== 'AbortError') toast('That episode wouldn’t play. Try again in a moment.'); });
-const icons = () => { const e = cur(), live = e && !au.paused; $('pp').innerHTML = live ? PAUSE : PLAY; document.querySelectorAll('.pl').forEach(b => { const c = !!e && +b.dataset.play === e.n; b.classList.toggle('on', c); b.innerHTML = c && live ? PAUSE : PLAY; }); };
-const tick = () => { const e = cur(), n = Q[qi + 1]; if (!e) return; $('bs').textContent = `${PREVIEW ? 'Silent preview · ' : ''}${ck(au.currentTime)} / ${ck(e.s)} · ${e.g}${n ? ' · Next: ' + n.t : ''}`; if (document.activeElement !== $('sk')) $('sk').value = au.currentTime; };
+const icons = () => { const e = cur(), live = e && !au.paused; $('pp').innerHTML = live ? PAUSE : PLAY; document.querySelectorAll('.pl').forEach(b => { const c = !!e && +b.dataset.play === e.n; b.classList.toggle('on', c); b.innerHTML = c && live ? PAUSE : PLAY; }); bar(); };
+const bar = () => { const e = cur(), n = Q[qi + 1]; if (FLOW && e) out({ type: 'player', t: e.t, s: `${ck(au.currentTime)} / ${ck(e.s)} · ${e.g}`, at: au.currentTime, max: +$('sk').max || e.s, on: !au.paused, next: !!n, rate: au.playbackRate }); };
+const tick = () => { const e = cur(), n = Q[qi + 1]; if (!e) return; $('bs').textContent = `${PREVIEW ? 'Silent preview · ' : ''}${ck(au.currentTime)} / ${ck(e.s)} · ${e.g}${n ? ' · Next: ' + n.t : ''}`; if (document.activeElement !== $('sk')) $('sk').value = au.currentTime; bar(); };
 const next = () => Q[qi + 1] && start(Q, qi + 1), prev = () => au.currentTime > 5 || !qi ? (au.currentTime = 0, tick()) : start(Q, qi - 1), toggle = () => au.paused ? play() : au.pause();
 ['play', 'pause'].forEach(t => au.addEventListener(t, () => { icons(); now(); }));
 au.addEventListener('timeupdate', tick); au.addEventListener('ended', () => { if (Q[qi + 1]) next(); else { au.pause(); au.currentTime = 0; tick(); } });
@@ -217,12 +225,12 @@ au.addEventListener('loadedmetadata', () => { if (isFinite(au.duration)) $('sk')
 if ('mediaSession' in navigator) for (const [k, f] of [['play', play], ['pause', () => au.pause()], ['previoustrack', prev], ['nexttrack', next]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
 $('pv').innerHTML = BACK; $('nx').innerHTML = FWD; $('pv').onclick = prev; $('nx').onclick = next; $('pp').onclick = toggle;
 $('sk').oninput = e => { au.currentTime = +e.target.value; tick(); }; $('sk').onchange = () => $('sk').blur();
-$('sp').onclick = () => { const r = [1, 1.25, 1.5, 2]; au.playbackRate = r[(r.indexOf(au.playbackRate) + 1) % 4]; $('sp').textContent = au.playbackRate + '×'; };
+$('sp').onclick = () => { const r = [1, 1.25, 1.5, 2]; au.playbackRate = r[(r.indexOf(au.playbackRate) + 1) % 4]; $('sp').textContent = au.playbackRate + '×'; bar(); };
 
 // ---------- links ----------
-let tt; const toast = t => { $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 4500); };
+let tt; const toast = t => { if (FLOW) return out({ type: 'toast', t }); $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 4500); };
 const go = h => { try { history.replaceState(null, '', '#' + h); } catch {} if (parent !== self) parent.postMessage({ type: 'where', hash: h }, '*'); };
-const up = () => { const t = document.querySelector('header').offsetHeight; if (scrollY > t) scrollTo(0, t); };
+const up = () => { const t = document.querySelector('header').offsetHeight; if (FLOW) jump(t, true); else if (scrollY > t) scrollTo(0, t); };
 function route(raw) {
   const h = (raw || '').replace(/^#/, ''), [, k, v] = h.match(/^(ep|week|on|with)-(.+)$/) || []; clear(); S.open = 0;
   if (k === 'ep' && by[+v]) { S.tab = 'week'; S.sel = S.open = +v; S.w = by[+v].w; }
@@ -231,7 +239,7 @@ function route(raw) {
   else if (k === 'with' && GUESTS.some(g => slug(g) === v)) { S.tab = 'guests'; S.g = GUESTS.find(g => slug(g) === v); S.sel = told(S.g)[0].n; }
   else { S.tab = TABS.some(t => t[0] === h) ? h : 'week'; S.w = W[0]; }
   draw();
-  const o = phone() && document.querySelector('.e.open'); if (o) scrollTo(0, o.getBoundingClientRect().top + scrollY - document.querySelector('nav').offsetHeight - 6);
+  const o = phone() && document.querySelector('.e.open'); if (o) { const y = o.getBoundingClientRect().top + scrollY - 6; if (FLOW) setTimeout(() => jump(y), 150); else scrollTo(0, y - document.querySelector('nav').offsetHeight); }
 }
 $('tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Search names, places, pieces" aria-label="Search episodes"><button id="qb" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></button>';
 $('q').oninput = e => { S.q = e.target.value; if (S.tab !== 'all') { S.idea = S.g = S.len = ''; S.tab = 'all'; } draw(); };
@@ -253,7 +261,9 @@ document.addEventListener('click', ev => {
 });
 $('mo').onmouseover = e => { const x = by[e.target.dataset.sel]; if (x) $('cap').textContent = `${x.n}. ${x.t}${x.g ? ', ' + x.g : ''}`; }; $('mo').onmouseleave = () => $('cap').textContent = $('cap').dataset.t;
 addEventListener('hashchange', () => route(location.hash));
-addEventListener('message', e => { if (/^https:\/\/([a-z0-9-]+\.)*looseleaftransmissions\.com$/.test(e.origin) && e.data && e.data.type === 'route') route(e.data.hash); });
+addEventListener('message', e => { if (/^https:\/\/([a-z0-9-]+\.)*looseleaftransmissions\.com$/.test(e.origin) && e.data && e.data.type === 'route') route(e.data.hash);
+  if (FLOW && e.source === parent && e.data && e.data.type === 'do') { const { a, v } = e.data; if (a === 'tab') document.querySelector(`nav [data-tab="${v}"]`)?.click(); if (a === 'find') $('qb').click(); if (a === 'toggle' && cur()) toggle(); if (a === 'next') next(); if (a === 'seek') { au.currentTime = +v; tick(); } if (a === 'speed') $('sp').click(); } });
 route(location.hash);
 const ro = new ResizeObserver(paint); ro.observe($('mo'));
+if (FLOW) new ResizeObserver(outerTabs).observe(document.body);
 })();</script></body></html>
