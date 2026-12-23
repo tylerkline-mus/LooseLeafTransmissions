@@ -4,8 +4,8 @@
 (() => {
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
-    micromaker: ['micro-maker.html?v=2', 'micro/Maker episodes'],
-    livingclassical: ['living-classical.html?v=2', 'Living Classical episodes']
+    micromaker: ['micro-maker.html?v=3', 'micro/Maker episodes'],
+    livingclassical: ['living-classical.html?v=3', 'Living Classical episodes']
   };
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
   class LltEmbed extends HTMLElement {
@@ -23,6 +23,11 @@
       f.style.cssText = 'display:block;width:100%;border:0;background:#fff;height:700px';
       this.replaceChildren(f);
       this.fit = () => {
+        if (innerWidth <= 760) {                                               // phones: use the whole width, whatever margins Wix gives this element
+          this.style.marginLeft = '0'; this.style.width = '100%';
+          const wide = document.documentElement.clientWidth, left = this.getBoundingClientRect().left;
+          if (this.offsetWidth < wide - 1) { this.style.width = wide + 'px'; this.style.maxWidth = 'none'; this.style.marginLeft = -left + 'px'; }
+        }
         const top = this.getBoundingClientRect().top + scrollY, room = Math.floor(innerHeight - top), full = room >= 420;
         const h = (full ? room : Math.max(420, innerHeight)) + 'px';
         if (this.frame.style.height !== h) this.frame.style.height = h;

@@ -36,7 +36,7 @@ header .btn:not(.go){border-color:#7fa09b}header .btn:not(.go):hover{border-colo
 </style>
 <header><div class="w top"><div><h1>micro/Maker</h1><p class="sub">Short conversations on craft, process and the texture of creative life.</p></div>
 <div id="now" aria-live="polite"></div></div>
-<div id="mo" aria-label="Every episode, oldest to newest"></div><div class="w"><p id="cap"></p></div></header>
+<div id="mo" aria-label="Every episode, oldest to newest"></div><div class="w"><p id="cap"></p><p id="c2" aria-hidden="true"></p></div></header>
 <style>
 nav{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}
 nav .w{display:flex;gap:4px 26px;align-items:center;flex-wrap:wrap}
@@ -74,6 +74,29 @@ main{padding-top:22px;min-height:60vh}
 @media(max-width:600px){#bar .w{gap:2px 12px}#bar .c .x{display:none}}
 </style>
 <div id="bar" hidden><div class="w"><div class="c"><button class="x" id="pv" aria-label="Previous"></button><button class="m" id="pp" aria-label="Play or pause"></button><button id="nx" aria-label="Next"></button></div><div><div id="bt"></div><input id="sk" type="range" min="0" value="0" aria-label="Position in episode"><div id="bs"></div></div><button id="sp" aria-label="Playback speed">1×</button></div></div>
+<style>
+.sm,#c2,#qb{display:none}.ar{display:flex;gap:10px}
+@media(max-width:760px){
+.lg{display:none}.sm{display:inline}p.sm{display:block}body{font-size:16px;padding-bottom:120px}.w{padding-inline:16px}
+header{padding-top:12px;position:relative}.top{gap:8px;padding-bottom:12px}h1{font-size:30px}
+#cap{display:none}#c2{display:block;position:absolute;top:18px;right:16px;color:#d5e3df;font-size:15px}
+#now{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}#now .r{grid-column:auto}#now .k{font-size:14.5px;line-height:1.3}#now h2{font-size:19px;line-height:1.2;margin:1px 0 2px}#now p{font-size:15px;line-height:1.35}
+#mo{pointer-events:none}#mo button,#mo .nx{aspect-ratio:auto}#mo .nx{outline-offset:-1px}#mo .on{outline-width:1.5px;outline-offset:-1px}
+nav .w{gap:0;justify-content:space-between;flex-wrap:wrap}nav button{font-size:16px;min-height:46px;white-space:nowrap}#qb{display:grid;place-items:center;width:40px;margin-right:-8px}#qb svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#q{display:none}[data-tab=all] #q{display:block}[data-tab=all] #qb{display:none}
+main{padding-top:16px}.hd{position:relative;gap:10px;margin-bottom:12px}.hd h2{font-size:25px;font-weight:400}.hd p{margin-top:2px}.hd .r{gap:8px}.hd .r .btn:not(.sq){padding-inline:14px}
+.ar{position:absolute;right:0;top:0;gap:6px}.hd:has(.ar) h2,.hd:has(.ar) h2+p{padding-right:104px}
+.e{gap:2px 12px;padding:14px 0}.e h3{font-size:18px}.e p{font-size:15.5px}.mr button{min-height:40px}.tg{display:none}.open .tg{display:flex;gap:8px;margin-top:4px}.tg button{border:1px solid #b9c6c3;border-radius:3px;padding:7px 11px;color:var(--ink)}
+.up{grid-template-columns:minmax(0,1fr);gap:8px}.up div{padding:11px 13px}.prev{margin-top:32px}.prev h2{font-size:22px}
+.ch{gap:7px;margin-bottom:18px}.ch button{padding:6px 11px;font-size:15.5px}.ch.got button[aria-pressed=false]{display:none}.up1 button{min-height:40px}
+.pp button{padding:11px 0}.pp b{font-size:18px}.bits{display:none}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}.fl select{width:100%}
+.long{padding:14px 16px;margin-bottom:12px}
+#bar .w{grid-template:"s s s s" 22px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;padding-block:6px 10px}#bar .c,#bar .w>div:nth-child(2){display:contents}#bar .c .x{display:none}
+#bar .c .m{grid-area:m;width:48px;height:48px;align-self:center}#nx{grid-area:n;align-self:center}#sp{grid-area:x;align-self:center;min-width:0;min-height:44px}#sk{grid-area:s;height:22px}#bt{grid-area:t;font-size:16px;line-height:1.35}#bs{grid-area:u;font-size:14px;line-height:1.35}
+#toast{bottom:124px;width:max-content}}
+@media(max-width:350px){nav button{font-size:15px}.ch button{font-size:15px}}
+</style>
 <script>(async () => {
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PREVIEW = !!window.MM_DATA, PAGE = 'https://www.looseleaftransmissions.com/micromaker';
@@ -107,11 +130,11 @@ const clear = () => { S.idea = S.g = S.len = S.q = ''; $('q').value = ''; };
 // ---------- mosaic: one tile per episode, colored from the cover art, always the same height ----------
 const PAL = '4681754580743c7f723a7f713b7f6f3f7d6a3f7b653f7b67447d667d854c858348838347858345948642a88b3db98f3bc6933bce9540d39442d39146d28e4ad08a4dcd8351ca7f53c77b55437f73417f733a7e70397e703a7f6f3c7f6d3f7d68427c6773855487874a858348888445968541a98c3cba903bc6933bcd9440d29444d39146d28e4bd08b4ecd8751c97f54c57b56c17256357d71357c70357d6f387d6d3a7e6e3c7f6d3d806e6c865b8d8b4b89894a8a8847978941ad8b3bba8f38c7933bcd9440d19443d39248d28f4cd08c51cd8853ca8055c67b56be7556ba6e57327b6f347b6f347d6e377e6e3a7e6e3b806e48836b96915099914c99914a9f9045a88f3ebd9138c89338ce943cd29442d39248d3904dd08c51cd8a56c98157c37d59bd7759b2725aae7059327b6c337c6d357c6e367e70397f6f3b80706c8d64a69850a6974fa7984eac9548bc963cc89439cf943bd29341d39647d3904dd08d53cd8a57c98258c37d5abb7759b4735bad715cac715c357c6b357c6e357d6f367e70397f7144836ea8a05bb4a155b3a054b29f53b19b51c69a41cd983dd2973fd39646d3944dd18e53cd8a57c98259c37e5bbb795cb2735cb2735cab755dab755d357d6c357d6f357e6f367e703c8171959f6cbcaa64baa55fb9a259b8a157bb9f53ca9a47d09742d39646d3944bd29151ce8955ca875ac37f5dba795db2765db1745eb1745eae735dac755e357d6f367e6d367e70418271889b6cbfad67bead68bdac68bbaa65bba55cc59e50cc9c4ad19546d3934ad2904ecf8d54cb8759c4825cba795db3785fb1775eb2755fb2755fb1745eae745f367e6d377f6e5e8e6ea9a769bcae65bea963bfaa65beac66bcab67bda864c8a152ce9a4bd2974ad28f4dd08d52cb8957c5825bbb7c5db3795fb17860b17660b27660b3765fb27660b0756046846f829b6cb5ad68b9ae66b9ab66bbaa64bfa961c0a65fc1a65dc6a158cb9e50d0964ad2934bd1904fcd8954c68159bc7d5eb37b5fb17960b27960b27960b37a62b47761b47a61b28460b0ae68b7af67b7ac67b7ac65b8ad65b8aa65bca761bfa55ec0a55bca9d50ce9a4bd1974bd18f4cce8c52c78457be7c5bb47b5eb17860b27960b37a62b37a62b37a62b28762af9f60ada860b7af67b6ae67b5ad66b6ab65b6ab65b6ab65b9a862c1a456c8a051cf9a4ad1964ad1934ccf8a4ecb8754bf7e58b67a5cb27b5fb27b5fb37c61b37a62b37d62b09060aca45faca75faca75fb7ac64b5ad65b4ac64b4ac64b5aa63b7a85fc1a452c89e4bce994ad19546d2934bd08f4dcc8a51c27f57b7795aaf795eb17a5eb37b5fb47c61b0855fa99658a99e57aba35daba65eaba65eb7ac63b6ab62b5aa63b3ab62b6a75dc0a64fc9a143cf9b42d29944d39647d1934bcf8a4ec78254ba7d5ab3795caf7c5eaf795fb17b60ac855da39958a59a55a89d54aaa25aaaa55daaa55db7ac62b6ab62b6ab60b9a959bea450c9a03fd09837d3973ed49542d2934ad08f4dc98754c18156b57c5bb47c5cb27c5db07b60aa835c9b92549e9756a29856a79c53a99e54a9a15ba9a45cb8ac60b6ad5fb5aa61b9a958c5a241ce9b35d39833d4973cd49644d28e4bce8b51c68356b77d5cae7c5faf7c5fb17e60a9805d958e529790519891519e9756a49954a89c4fa89c4da5994ebbab59baaa59b9a958bda750ca9e38d29730d59433d5983cd39146d18f4ecc8854c2845bb77e5dae7c60ad7d61ae7d61978856908c52928e50958e4f998f4da39448a59244a19245998e45bfa953bfa951bea850c0a448cd9a33d3972ed59433d5933ed39247d19151cb8957c1845cb77f5eb3815fad8160a2855a8e8c538d8b528f8b4f938c4d9c8d44a18d3f9b8c3f908843878546c1a64fc0a54ec0a54cc3a144cf9b32d4972ed59535d5933ed49247d09051cc8a57c2845bb6805daa815eaa855b9d88578f8b548b89518e8a4d958a46998a4094893f8b86437f8347808448c0a651bfa550bfa44dc2a145ce9f32d4972ed59931d6943ed49646d28f4cce8d53c68a56ba8558ae8358a885569c8954908a538e884f8f8849928a448d86428383467981487c82487d8349bda957bca857bba654bea44dca9e38d39d31d59830d69534d4983ed49542d09149ca8e4ac18a4bb8894caa8a4aa08848978a469086488d86478684478484477f83477a814975814e698054b8ac61b7ac62b5aa61baa657c5a243ce9b36d49933d59830d59b35d29436cf943aca923dc28e41b98c3fa88a439d88459288468c85468484488284487d83487f83496b8053477a663e7a6ab5ad66b4ac67b3ab67b8a95cbda452c6a341ce9b35d29c31d19b30ce992fc89632c28f37b78d39ab8a3c9b89419285448783468684478084498084497c844a597f5d3e7a6a3f79693a7a6bb5ad68b5ad67b6ab63b7ab5eb7a85dbaa654c3a144c79d3bc79c37c39936bb9838af903aa18a3f938541878345818348818347848248828449738352447e67377b6b38796a377a6d317b6fb6ae68b7ac65b7ac62b7ab5fb5aa61b8a95cbba654b8a856b8a350b29e4ea8994d9b934b8e8c4a8e87458484487d834a81834a8484497e844c407e69377c6c367b6b377a6d377b6d327c72', col = {};
 $('mo').innerHTML = [...E].reverse().map(e => `<button tabindex="-1" data-sel="${e.n}" aria-label="${e.n}, ${esc(e.t)}"></button>`).join('') + '<span class="nx" aria-hidden="true"></span>'.repeat(NEXT.length);
-const tiles = [...$('mo').querySelectorAll('button')];
+const phone = () => innerWidth <= 760, tiles = [...$('mo').querySelectorAll('button')];
 function paint() {
-  const m = $('mo'), all = m.children.length, w = m.clientWidth, max = innerWidth < 760 ? 170 : 150; if (!w) return;
+  const m = $('mo'), all = m.children.length, w = m.clientWidth, max = phone() ? 52 : 150; if (!w) return;
   let k = 10; while (Math.ceil(all / k) * w / k > max) k++;
-  m.style.setProperty('--n', k);
+  m.style.setProperty('--n', k); m.style.gridAutoRows = phone() ? Math.max(1, Math.round(w / k)) + 'px' : '';
   const rows = Math.ceil(all / k), at = v => Math.min(24, Math.floor(v * 25));
   tiles.forEach((b, i) => { const x = at((i % k + .5) / k), y = at((Math.floor(i / k) + .5) / rows); b.style.background = col[b.dataset.sel] = '#' + PAL.substr((y * 25 + x) * 6, 6); });
   document.querySelectorAll('[data-c]').forEach(b => b.style.background = col[b.dataset.c]);
@@ -133,13 +156,13 @@ function draw() {
   if (S.tab === 'week') {
     const i = W.indexOf(S.w), wk = w => E.filter(e => e.w === w).reverse(), l = wk(S.w), nw = plus(S.w, 7), after = wk(nw), rest = NEXT.filter(e => e.w === S.w), soon = NEXT.filter(e => e.w === nw);
     shown = l;
-    h = head(`Week of ${fd(S.w, { month: 'long', day: 'numeric', year: 'numeric' })}`, `${cnt(l.length)}${rest.length ? ' so far' : ''} · ${tot(l)}`,
-      `<button class="btn sq" data-w="${W[i + 1] || ''}" ${W[i + 1] ? '' : 'disabled'} aria-label="Earlier week">←</button><button class="btn sq" data-w="${W[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Later week">→</button><button class="btn" data-copy="week-${S.w}">Copy link to this week</button><button class="btn go" data-all="1">Play the week</button>`) + l.map(e => row(e)).join('');
+    h = head(`Week of <span class="lg">${fd(S.w, { month: 'long', day: 'numeric', year: 'numeric' })}</span><span class="sm">${fd(S.w)}</span>`, `${cnt(l.length)}${rest.length ? ' so far' : ''} · ${tot(l)}`,
+      `<span class="ar"><button class="btn sq" data-w="${W[i + 1] || ''}" ${W[i + 1] ? '' : 'disabled'} aria-label="Earlier week">←</button><button class="btn sq" data-w="${W[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="Later week">→</button></span><button class="btn" data-copy="week-${S.w}">Copy link<span class="lg"> to this week</span></button><button class="btn go" data-all="1">Play the week</button>`) + l.map(e => row(e)).join('');
     const part = (t, b) => `<div class="prev"><div class="hd"><h2>${t}</h2></div>${b}</div>`;
     if (rest.length) h += part('Still to come this week', cards(rest));
     if (after.length) h += part('The week after', after.map(e => row(e)).join('')); else if (soon.length) h += part('Coming up next week', cards(soon));
   } else if (S.tab === 'ideas') {
-    h = `<div class="ch">${IDEAS.map(i => `<button data-idea="${esc(i)}" aria-pressed="${S.idea === i}">${esc(i)}<span>${count[i]}</span></button>`).join('')}</div>`;
+    h = `${S.idea ? '<p class="up1 sm"><button class="lk" data-idea="">← All ideas</button></p>' : ''}<div class="ch${S.idea ? ' got' : ''}">${IDEAS.map(i => `<button data-idea="${esc(i)}" aria-pressed="${S.idea === i}">${esc(i)}<span>${count[i]}</span></button>`).join('')}</div>`;
     if (S.idea) {
       shown = lit = E.filter(e => e.i.includes(S.idea)); const n = new Set(shown.map(e => e.g)).size;
       h += head(esc(S.idea), `${cnt(shown.length)} · ${n} ${n === 1 ? 'guest' : 'guests'} · ${tot(shown)}`, `<button class="btn" data-copy="on-${slug(S.idea)}">Copy link</button><button class="btn go" data-all="1">Play these</button>`) + shown.map(e => row(e)).join('');
@@ -160,11 +183,13 @@ function draw() {
   const on = lit && new Set(lit.map(e => e.n));
   tiles.forEach(b => { const e = by[b.dataset.sel]; b.className = (on && !on.has(e.n) ? 'off ' : '') + (S.tab === 'week' && e.w === S.w ? 'wk ' : '') + (S.sel === e.n ? 'on' : ''); });
   $('cap').textContent = $('cap').dataset.t = on ? `${lit.length} of ${E.length} episodes lit` : `Each tile is an episode: ${E.length} so far, ${Math.round(E.reduce((a, e) => a + e.s, 0) / 3600)} hours, ${GUESTS.length} voices.${NEXT.length ? ' Dashed tiles are coming up.' : ''}`;
+  $('c2').textContent = on ? `${lit.length} of ${E.length} lit` : `${E.length} episodes`;
+  document.body.dataset.tab = S.tab;
   now(); paint(); icons();
 }
 function now() {
   const e = by[S.sel], live = cur() === e && !au.paused;
-  $('now').innerHTML = `<div><p class="k">${e === E[0] ? 'Newest episode' : 'Episode ' + e.n} · ${fd(e.d, { month: 'long', day: 'numeric', year: 'numeric' })}</p><h2>${esc(e.t)}</h2><p>${guest(e.g)}${e.g ? ' · ' : ''}${ck(e.s)}</p></div><div class="r"><button class="btn go" data-play="${e.n}" data-word>${live ? 'Pause' : 'Play'}</button><button class="btn cp" data-copy="ep-${e.n}">Copy link</button></div>`;
+  $('now').innerHTML = `<div><p class="k">${e === E[0] ? 'Newest episode' : 'Episode ' + e.n} · <span class="lg">${fd(e.d, { month: 'long', day: 'numeric', year: 'numeric' })}</span><span class="sm">${fd(e.d)}</span></p><h2>${esc(e.t)}</h2><p>${guest(e.g)}${e.g ? ' · ' : ''}${ck(e.s)}</p></div><div class="r"><button class="btn go" data-play="${e.n}" data-word>${live ? 'Pause' : 'Play'}</button><button class="btn cp" data-copy="ep-${e.n}">Copy link</button></div>`;
 }
 
 // ---------- player ----------
@@ -206,8 +231,9 @@ function route(raw) {
   else if (k === 'with' && GUESTS.some(g => slug(g) === v)) { S.tab = 'guests'; S.g = GUESTS.find(g => slug(g) === v); S.sel = told(S.g)[0].n; }
   else { S.tab = TABS.some(t => t[0] === h) ? h : 'week'; S.w = W[0]; }
   draw();
+  const o = phone() && document.querySelector('.e.open'); if (o) scrollTo(0, o.getBoundingClientRect().top + scrollY - document.querySelector('nav').offsetHeight - 6);
 }
-$('tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Search names, places, pieces" aria-label="Search episodes">';
+$('tabs').innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('') + '<input id="q" type="search" placeholder="Search names, places, pieces" aria-label="Search episodes"><button id="qb" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></button>';
 $('q').oninput = e => { S.q = e.target.value; if (S.tab !== 'all') { S.idea = S.g = S.len = ''; S.tab = 'all'; } draw(); };
 document.addEventListener('change', e => { const k = { fi: 'idea', fg: 'g', fl: 'len', fs: 'sort' }[e.target.id]; if (k) { S[k] = e.target.value; draw(); $(e.target.id).focus(); } });
 document.addEventListener('click', ev => {
@@ -217,6 +243,7 @@ document.addEventListener('click', ev => {
   if (d.copy) { const u = PAGE + '#' + d.copy; return void navigator.clipboard.writeText(u).then(() => toast('Copied: ' + u), () => toast(u)); }
   if (d.open) { const r = b.closest('.e'), o = r.classList.toggle('open'); S.open = o ? +d.open : 0; r.querySelectorAll('[data-open]').forEach(x => { x.setAttribute('aria-expanded', o); if (x.dataset.more) x.textContent = o ? 'Show less' : x.dataset.more; }); return; }
   if (d.sel) { S.sel = +d.sel; mark(); now(); if (!b.closest('#mo')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+  if (b.id === 'qb') { clear(); S.tab = 'all'; go('all'); S.open = 0; draw(); up(); return $('q').focus({ preventScroll: true }); }
   if (d.tab) { clear(); S.tab = d.tab; S.w = W[0]; go(d.tab); }
   else if ('idea' in d) { const i = S.tab === 'ideas' && S.idea === d.idea ? '' : d.idea; clear(); S.tab = 'ideas'; S.idea = i; go(i ? 'on-' + slug(i) : 'ideas'); }
   else if ('g' in d) { clear(); S.tab = 'guests'; S.g = d.g; if (d.g) S.sel = told(d.g)[0].n; go(d.g ? 'with-' + slug(d.g) : 'guests'); }
