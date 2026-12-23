@@ -17,10 +17,12 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .drop{position:relative;border:1.5px dashed #8a8a8a;border-radius:4px;padding:18px;margin-top:10px;display:block;cursor:pointer}.drop:hover,.drop.on{border-color:var(--rose);background:#fdf6f8}.drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 .sl{display:grid;grid-template-columns:1.91fr .8fr .8fr;gap:14px;margin-top:14px;align-items:start}.sl div{font-size:15px}.sl img{width:100%;border:1px solid #ececec;display:block}.sl .e{background:#f1f1f1;aspect-ratio:4/5}.sl div:first-child .e{aspect-ratio:1200/630}
 .pk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pk button{min-height:42px;padding:6px 14px;border:1px solid #aaa;border-radius:4px}.pk [aria-pressed=true]{background:#23314b;border-color:#23314b;color:#fff}
-@media(max-width:760px){.bk{grid-template-columns:minmax(0,1fr)}.ls{display:flex;max-height:none;overflow-x:auto;border:0;position:static}.ls button{flex:none;width:190px;border-left:0;border-top:3px solid var(--rule)}}
+.imp{border:1px solid var(--rule);border-radius:4px;padding:20px 22px;margin-top:20px}.imp .pb{border:1.5px dashed #8a8a8a;border-radius:4px;min-height:84px;padding:14px;margin-top:12px;cursor:text}.imp .pb:empty::before{content:attr(data-ph);color:var(--mid)}
+.it{display:grid;grid-template-columns:26px 250px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-top:1px solid var(--rule);align-items:start}.it input[type=checkbox]{width:20px;height:20px;margin:4px 0 0;accent-color:#23314b}.it select{font:inherit;width:100%;min-height:44px;border:1px solid #8a8a8a;border-radius:4px;background:#fff;color:inherit;padding:4px 8px}.it .tag{font-size:14.5px;font-weight:600}.it .warn{color:#a3123f}.it details{font-size:15.5px}.it summary{cursor:pointer}.it details p+p{margin-top:8px}.it details[open] summary{margin-bottom:8px}
+@media(max-width:760px){.it{grid-template-columns:26px minmax(0,1fr)}.it details{grid-column:2}.bk{grid-template-columns:minmax(0,1fr)}.ls{display:flex;max-height:none;overflow-x:auto;border:0;position:static}.ls button{flex:none;width:190px;border-left:0;border-top:3px solid var(--rule)}}
 </style></head><body><div class="w">
 <section id="gate" hidden><h1>Living Classical backstage</h1><form><label>Password<input class="in" id="pw" type="password" autocomplete="current-password" required></label><label><input type="checkbox" id="keep" checked> Keep me signed in on this computer</label><button class="btn go" style="justify-self:start">Open</button></form><p id="gm" role="alert" style="margin-top:14px"></p></section>
-<section id="app" hidden><div class="hd"><div><h1>Living Classical backstage</h1><p id="st" class="mut" role="status"></p></div><div style="display:flex;gap:10px"><a class="btn" id="site" target="_blank" rel="noopener">See the page</a><button class="btn" id="out">Sign out</button></div></div><div class="bk"><div class="ls" id="ls"></div><div id="ed"></div></div></section>
+<section id="app" hidden><div class="hd"><div><h1>Living Classical backstage</h1><p id="st" class="mut" role="status"></p></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn go" id="io" aria-expanded="false">Add descriptions in bulk</button><a class="btn" id="site" target="_blank" rel="noopener">See the page</a><button class="btn" id="out">Sign out</button></div></div><section class="imp" id="imp" hidden></section><div class="bk"><div class="ls" id="ls"></div><div id="ed"></div></div></section>
 </div><script>(async () => {
 const STORE = new URLSearchParams(location.search).get('store') === 'local' && location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://living-classical.tylerklinemusic.workers.dev';
 const PAGE = 'living-classical.html', $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -49,7 +51,8 @@ addEventListener('beforeunload', e => { if (timer || busy) e.preventDefault(); }
 
 // ---------- page ----------
 const url = (s, k) => { const x = D.shows[s.d]?.img?.[k]; return x ? STORE + '/img/' + x : s.c ? `living-classical/${s.d}-${k}.webp` : ''; };
-const need = s => { const n = Object.keys(K).filter(k => url(s, k)).length; return (s.d > TODAY ? 'Coming up · ' : '') + (n === 3 ? 'Collages in' : n ? n + ' of 3 collages' : 'No collages yet'); };
+const need = s => { const n = Object.keys(K).filter(k => url(s, k)).length; return (s.d > TODAY ? 'Coming up · ' : '') + (n === 3 ? 'Collages in' : n ? n + ' of 3 collages' : 'No collages yet') + (noted(s) ? '' : ' · No description'); };
+const noted = s => D.shows[s.d]?.note || s.x || '';
 const label = s => /^S/.test(s.n) ? 'Special ' + s.n.slice(1) : 'Episode ' + s.n;
 const list = () => { const y = $('ls').scrollTop; $('ls').innerHTML = SHOWS.map(s => `<button data-s="${s.d}" aria-pressed="${s.d === cur}"><b>${label(s)}<br>${esc(wk(s.d))}</b><span>${need(s)}</span></button>`).join(''); $('ls').scrollTop = y; };
 let msg = '';
@@ -71,6 +74,67 @@ function clean(root) {
   go(root, false); end(); return out.join('');
 }
 
+// ---------- descriptions in bulk, from the planning doc ----------
+// Finds each episode by its "LC-053" line and takes only what's under its "Web post" heading, up to the playlist.
+// Rundowns, promo scripts and playlists are left where they are.
+const EPLINE = t => { const m = t.length < 140 && (t.match(/\bLC\s*[-–—#:]?\s*(SP)?\s*0*(\d{1,3})(?!\d)/i) || t.match(/\bLiving\s+Classical\s*[-–—:,]?\s*(?:#|Ep[a-z]*\.?)\s*()0*(\d{1,3})(?!\d)/i)); return m ? m[1] ? 'S' + +m[2] : +m[2] : null; };
+const POST = /^\W*web\s*-?\s*(post|copy|text)\b(.{0,40})$/i, STOP = /^\W*((hour|hr)\.?\s*(1|2|one|two|i|ii)\b.{0,40}|(full\s+|hourly\s+)?play\s*list\b.{0,40}|(weekly\s+|hourly\s+)?(hour\s*\d\s*)?promos?\b.{0,60}|rundown\b.{0,40}|(photo|image)\s+credits?\b.{0,20})$/i;
+const TITLE = /^(on\s+)?living\s+classical\b[^.!?]{0,90}\b(20\d\d|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2})[\s\d,–—-]*([a-z]+\.?\s*\d{1,2})?[\s\d,]*\W*$/i, DATES = /^\W*((mon|sun)day,?\s*)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d{1,2}[^a-z]*([a-z]+\.?\s*\d{1,2})?[\s,]*(20\d\d)?\W*$/i;
+const plain = h => new DOMParser().parseFromString(h.replace(/<\/p>/g, ' </p>'), 'text/html').body.textContent.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+function lines(html) {                                                         // the doc as a flat list of lines, italics kept, tables marked
+  const out = [], root = new DOMParser().parseFromString(html, 'text/html').body; let c = '', t = '';
+  const end = tb => { const x = t.replace(/\s+/g, ' ').trim(); if (x) out.push({ t: x, h: c.replace(/<\/i>(\s*)<i>/g, '$1').trim(), tb }); c = t = ''; };
+  const go = (n, it, tb) => {
+    if (n.nodeType === 3) { const v = n.data.replace(/\s+/g, ' '), x = esc(v); t += v; c += it && x.trim() ? '<i>' + x + '</i>' : x; return; }
+    if (n.nodeType !== 1 || /^(STYLE|SCRIPT|META|TITLE)$/.test(n.tagName)) return;
+    const st = n.style?.fontStyle, i = st ? st === 'italic' : it || /^(I|EM)$/.test(n.tagName), b = /^(P|DIV|LI|H\d|BR|TR|TD|TH|TABLE|HR|UL|OL)$/.test(n.tagName), k = tb || n.tagName === 'TABLE';
+    if (b) end(tb); n.childNodes.forEach(x => go(x, i, k)); if (b) end(k);
+  };
+  go(root, false, false); end(false); return out;
+}
+function posts(html) {
+  const out = []; let ep = null, p = null;
+  for (const l of lines(html)) {
+    let n = EPLINE(l.t); if (n !== null && p?.l.length && !l.tb && (/[.!?…]$/.test(l.t) || !/^\W*(living\s+classical|ep[a-z]*\b|LC\b|LC\s*[-–—\d])/i.test(l.t))) n = null;   // a sentence that only mentions an episode
+    if (POST.test(l.t) && !l.tb) { p = { n: n ?? ep, l: [] }; if (n !== null) ep = n; out.push(p); continue; }
+    if (n !== null && !(p && n === p.n)) {                                       // a new episode begins, unless the web post hasn't any text yet and this names it
+      ep = n; if (p && !p.l.length && !l.tb && p.n === null) p.n = n; else p = null; continue;
+    }
+    if (!p || l.tb) { if (l.tb && p?.l.length) p = null; continue; }
+    if (n !== null || STOP.test(l.t)) { if (n === null && p.l.length) p = null; continue; }
+    if (!p.l.length && (TITLE.test(l.t) || DATES.test(l.t))) continue;
+    p.l.push(l);
+  }
+  return out.filter(x => x.l.length).map(x => ({ n: x.n, h: x.l.map(l => '<p>' + l.h + '</p>').join('') }));
+}
+async function word(f) {                                                       // a Word file, as Google Docs downloads it (every tab of the doc is in it)
+  const x = new DOMParser().parseFromString(await (await JSZip.loadAsync(f)).file('word/document.xml').async('string'), 'application/xml'), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const on = (r, k) => { const e = [...r.childNodes].find(c => c.localName === 'rPr'), v = e && [...e.childNodes].find(c => c.localName === k); return !!v && !/^(0|false|off)$/.test(v.getAttributeNS(W, 'val') || ''); };
+  const para = p => '<p>' + [...p.getElementsByTagNameNS(W, 'r')].map(r => { const t = [...r.childNodes].map(c => c.localName === 't' ? esc(c.textContent) : c.localName === 'br' ? '<br>' : c.localName === 'tab' ? ' ' : '').join(''); return on(r, 'i') ? '<i>' + t + '</i>' : t; }).join('') + '</p>';
+  const walk = n => [...n.childNodes].map(c => c.localName === 'p' ? para(c) : c.localName === 'tbl' ? '<table><tr><td>' + walk(c) + '</td></tr></table>' : c.nodeType === 1 ? walk(c) : '').join('');
+  return walk(x.getElementsByTagNameNS(W, 'body')[0]);
+}
+let found = [], imsg = '';
+const dated = n => { const s = SHOWS.find(x => x.n === n); if (s) return s.d; const top = SHOWS.find(x => typeof x.n === 'number'); return typeof n === 'number' && n > top.n && n < top.n + 80 ? add(top.d, 7 * (n - top.n)) : ''; };
+const reach = d => { while (SHOWS[0].d < d) SHOWS.unshift({ d: add(SHOWS[0].d, 7), n: SHOWS[0].n + 1 }); };   // list weeks as far ahead as anything is saved
+const state = f => { const s = SHOWS.find(x => x.d === f.d), was = s && noted(s); return !f.d ? 'Which episode is this?' : found.some(o => o !== f && o.on && o.d === f.d) && f.on ? 'Chosen twice' : !was ? 'New' : plain(was) === plain(f.h) ? 'Already there' : 'Different from what’s there now'; };
+function bulk() {
+  const n = found.filter(f => f.on && f.d).length;
+  $('imp').innerHTML = `<h2>Add descriptions in bulk</h2><p class="mut" style="margin-top:6px">Copy your whole planning doc and paste it here, or drop it as a Word file (File, Download, Microsoft Word). Only the text under each “Web post” heading is used. Nothing is saved until you press Add.</p>
+  <div class="pb" id="pb" contenteditable="true" role="textbox" aria-label="Paste your doc here" data-ph="Click here and paste, or drop a Word file"></div><p style="margin-top:10px"><label class="btn" style="position:relative;cursor:pointer">Choose a Word file<input type="file" id="wf" accept=".docx" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer"></label></p><p id="im" role="status" style="margin:12px 0">${esc(imsg)}</p>
+  ${found.map((f, i) => { const t = state(f); return `<div class="it"><input type="checkbox" data-on="${i}" ${f.on ? 'checked' : ''} ${f.d ? '' : 'disabled'} aria-label="Add this description"><div><select data-ep="${i}" aria-label="Episode"><option value="">Choose an episode</option>${SHOWS.map(s => `<option value="${s.d}" ${s.d === f.d ? 'selected' : ''}>${label(s)}: ${f1(s.d, { month: 'short', day: 'numeric', year: 'numeric' })}</option>`).join('')}</select><span class="tag ${/Which|twice|Different/.test(t) ? 'warn' : 'mut'}">${t}${f.d > TODAY ? ' · hidden until its Sunday' : ''}</span></div><details><summary>${esc(plain(f.h).slice(0, 150))}${plain(f.h).length > 150 ? '…' : ''}</summary>${f.h}</details></div>`; }).join('')}
+  ${found.length ? `<p style="border-top:1px solid var(--rule);padding-top:16px;display:flex;gap:10px"><button class="btn go" id="ia" ${n && !found.some(f => f.on && state(f) === 'Chosen twice') ? '' : 'disabled style="opacity:.5"'}>Add ${n} ${n === 1 ? 'description' : 'descriptions'}</button><button class="btn" id="ix">Cancel</button></p>` : ''}`;
+}
+function read(html) {
+  const all = posts(html);
+  found = all.map(x => { const d = dated(x.n); if (d) reach(d); return { d, h: clean(new DOMParser().parseFromString(x.h, 'text/html').body), on: false }; });
+  const last = new Map(found.map((f, i) => [f.d, i])); found.forEach((f, i) => f.on = !!f.d && last.get(f.d) === i && state(f) === 'New');
+  const c = k => found.filter(f => state(f).startsWith(k)).length, un = c('Which'), df = c('Different'), same = c('Already');
+  imsg = found.length ? `Found ${found.length} web ${found.length === 1 ? 'post' : 'posts'}: ${[c('New') && c('New') + ' new', same && same + ' already there', df && df + ' different from what’s there now (tick those you want to replace)', un && un + ' without an episode number'].filter(Boolean).join(', ')}.` : 'No web posts found. Each one needs its episode number, such as LC-053, and a line that says “Web post” above the text.';
+  list(); bulk();
+}
+async function doc(f) { imsg = 'Reading the file…'; bulk(); try { read(await word(f)); } catch { found = []; imsg = 'That file couldn’t be read. Download the doc again as Microsoft Word (.docx), or paste it here.'; bulk(); } }
+
 // ---------- collages ----------
 async function size(m, w) {
   let c = document.createElement('canvas'), k = Math.min(1, w / m.width); c.width = Math.round(m.width * k); c.height = Math.round(m.height * k);
@@ -82,6 +146,7 @@ async function put(d, k, blob) {
   const r = await api('img/' + name, { method: 'PUT', body: blob }); if (!r.ok) throw new Error('upload'); return name;
 }
 async function take(files) {
+  const dx = files.find(f => /\.docx$/i.test(f.name)); if (dx) { $('imp').hidden = false; return doc(dx); }
   const at = cur, got = [], seen = new Set(), lost = [], tell = t => { msg = t; if ($('msg')) $('msg').textContent = t; }; tell('Reading the files…');
   for (const f of files) {
     if (/\.zip$/i.test(f.name)) { try { const z = await JSZip.loadAsync(f); for (const e of Object.values(z.files)) if (!e.dir && !/__MACOSX/.test(e.name) && /\.(png|jpe?g|webp)$/i.test(e.name)) got.push({ n: f.name + ' ' + e.name, l: e.name, b: await e.async('blob') }); } catch { lost.push(f.name); } }
@@ -119,22 +184,28 @@ async function enter() {
   if (!r.ok) return gate(await r.text());
   ver = r.headers.get('X-Version') || 'new'; D = await r.json() || D;
   let p = null; for (const f of ['https://raw.githubusercontent.com/tylerkline-mus/LooseLeafTransmissions/main/living-classical.json', 'living-classical.json']) if (!p) try { p = await (await fetch(f, { cache: 'no-cache' })).json(); } catch {}
-  SHOWS = p.shows.sort((a, b) => a.d < b.d ? 1 : -1); const top = SHOWS[0]; for (let i = 1; add(top.d, 7 * i) <= add(TODAY, 56); i++) SHOWS.unshift({ d: add(top.d, 7 * i), n: top.n + i });
+  SHOWS = p.shows.sort((a, b) => a.d < b.d ? 1 : -1); const top = SHOWS[0]; for (let i = 1; add(top.d, 7 * i) <= add(TODAY, 56); i++) SHOWS.unshift({ d: add(top.d, 7 * i), n: top.n + i }); reach(Object.keys(D.shows).reduce((a, b) => a > b ? a : b, ''));
   cur = SHOWS.findLast(s => s.d > TODAY)?.d || top.d; $('gate').hidden = true; $('app').hidden = false; say('Everything is saved.'); draw(); early();
 }
 function gate(t) { $('app').hidden = true; $('gate').hidden = false; $('gm').textContent = t; }
 $('gate').querySelector('form').onsubmit = e => { e.preventDefault(); key = $('pw').value; mem.set(key, $('keep').checked); $('gm').textContent = 'Opening…'; enter(); };
 $('out').onclick = () => { mem.set(''); location.reload(); };
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) { cur = b.dataset.s; msg = ''; draw(); scrollTo(0, 0); } else if (b.dataset.e) { const l = show(cur).early ??= [], i = l.indexOf(b.dataset.e); i < 0 ? l.push(b.dataset.e) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); save(); } });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'io' || b.id === 'ix') { const o = b.id === 'io' && $('imp').hidden; $('imp').hidden = !o; $('io').setAttribute('aria-expanded', o); found = []; imsg = ''; bulk(); if (o) $('pb').focus(); return; }
+  if (b.id === 'ia') { const go = found.filter(f => f.on && f.d); go.forEach(f => show(f.d).note = f.h); found = []; imsg = `Added ${go.length} ${go.length === 1 ? 'description' : 'descriptions'}.`; save(0); draw(); bulk(); return; }
+  if (b.dataset.s) { cur = b.dataset.s; msg = ''; draw(); scrollTo(0, 0); } else if (b.dataset.e) { const l = show(cur).early ??= [], i = l.indexOf(b.dataset.e); i < 0 ? l.push(b.dataset.e) : l.splice(i, 1); b.setAttribute('aria-pressed', i < 0); save(); } });
 document.addEventListener('input', e => { const k = e.target.dataset?.k; if (k) { show(cur)[k] = k === 'note' ? clean(e.target) : e.target.textContent.trim(); save(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'more' && e.key === 'Enter' && e.target.value.trim()) { const l = show(cur).early ??= [], v = e.target.value.trim(); if (!l.includes(v)) l.push(v); save(); editor(); $('more').focus(); } });
 document.addEventListener('change', e => {
   const v = e.target.value; if (e.target.id === 'up' && e.target.files.length) take([...e.target.files]);
+  if (e.target.id === 'wf' && e.target.files.length) doc(e.target.files[0]);
+  if (e.target.dataset.on) { found[e.target.dataset.on].on = e.target.checked; bulk(); }
+  if (e.target.dataset.ep) { const f = found[e.target.dataset.ep]; f.d = v; f.on = !!v; f.on = !!v && state(f) === 'New'; bulk(); }
   if (e.target.id === 'mix') { const m = v.match(/tyler-kline-for-([a-z0-9-]+)/i); if (m || !v.trim()) { show(cur).mix = m ? m[1].toLowerCase() : ''; save(); } else say('That doesn’t look like a Living Classical link on Mixcloud.', true); }
   if (e.target.id === 'sheet') { const m = v.match(/\/d\/([\w-]{20,})/); if (m) { D.sheet = m[1]; save(); early(); e.target.value = 'Connected. Paste a new link to change it.'; } else say('That doesn’t look like a Google Sheets link.', true); }
 });
 document.addEventListener('focusin', e => { if (e.target.id === 'sheet' && D.sheet) e.target.select(); });
-document.addEventListener('paste', e => { const t = e.target.closest?.('.ed'); if (!t) return; e.preventDefault(); const h = e.clipboardData.getData('text/html'), x = e.clipboardData.getData('text/plain'); if (t.dataset.k === 'note') document.execCommand('insertHTML', false, clean(new DOMParser().parseFromString(h || x.split(/\n+/).map(l => '<p>' + esc(l) + '</p>').join(''), 'text/html').body)); else document.execCommand('insertText', false, x); });
-['dragover', 'dragleave', 'drop'].forEach(v => document.addEventListener(v, e => { const r = $('dr'); if (!r) return; if (v !== 'dragleave') e.preventDefault(); r.classList.toggle('on', v === 'dragover' && r.contains(e.target)); if (v === 'drop' && e.dataTransfer.files.length) take([...e.dataTransfer.files]); }));
+document.addEventListener('paste', e => { if (e.target.closest?.('#pb')) { e.preventDefault(); const h = e.clipboardData.getData('text/html'); read(h || e.clipboardData.getData('text/plain').split(/\n+/).map(l => '<p>' + esc(l) + '</p>').join('')); return; } const t = e.target.closest?.('.ed'); if (!t) return; e.preventDefault(); const h = e.clipboardData.getData('text/html'), x = e.clipboardData.getData('text/plain'); if (t.dataset.k === 'note') document.execCommand('insertHTML', false, clean(new DOMParser().parseFromString(h || x.split(/\n+/).map(l => '<p>' + esc(l) + '</p>').join(''), 'text/html').body)); else document.execCommand('insertText', false, x); });
+['dragover', 'dragleave', 'drop'].forEach(v => document.addEventListener(v, e => { const r = $('dr'); if (!r) return; if (v === 'drop' && $('imp').contains(e.target) && e.dataTransfer.files.length) { e.preventDefault(); return doc(e.dataTransfer.files[0]); } if (v !== 'dragleave') e.preventDefault(); r.classList.toggle('on', v === 'dragover' && r.contains(e.target)); if (v === 'drop' && e.dataTransfer.files.length) take([...e.dataTransfer.files]); }));
 key ? enter() : gate('');
 })();</script></body></html>
