@@ -1,7 +1,7 @@
 name: Update Living Classical episodes
 on:
   schedule:
-    - cron: '41 * * * *'      # every hour
+    - cron: '11,26,41,56 * * * *'      # GitHub skips most of these, so ask often
   workflow_dispatch:
   push:
     paths: [scripts/build_living_classical.py, .github/workflows/living-classical.yml]
