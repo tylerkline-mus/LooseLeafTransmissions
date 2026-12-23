@@ -67,7 +67,8 @@
       this.hash = () => this.tell({ type: 'route', hash: good(location.hash) });
       addEventListener('resize', this.fit); addEventListener('message', this.hear); addEventListener('hashchange', this.hash);
       if (flow) {
-        this.o = {}; this.pin = this.pin.bind(this); addEventListener('scroll', this.pin, { passive: true });
+        this.o = {}; this.pin = this.pin.bind(this); this.onscroll = () => { this.pin(); clearTimeout(this.later); this.later = setTimeout(() => { this.pin(); setTimeout(this.pin, 400); }, 120); };   // again once the menu has finished sliding
+        addEventListener('scroll', this.onscroll, { passive: true }); addEventListener('transitionend', this.pin, true); addEventListener('animationend', this.pin, true);
         const l = this.o.font = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?family=${page[2]}:wght@400;500;600&display=swap`;
         const s = this.o.css = document.createElement('style'); s.textContent = css(page[2], page[3]); document.head.append(l, s);
       }
@@ -77,7 +78,7 @@
     disconnectedCallback() {
       if (!this.frame) return;
       removeEventListener('resize', this.fit); removeEventListener('message', this.hear); removeEventListener('hashchange', this.hash);
-      if (this.flow) { removeEventListener('scroll', this.pin); Object.values(this.o).forEach(x => x.remove()); document.body.style.paddingBottom = ''; }
+      if (this.flow) { removeEventListener('scroll', this.onscroll); removeEventListener('transitionend', this.pin, true); removeEventListener('animationend', this.pin, true); Object.values(this.o).forEach(x => x.remove()); document.body.style.paddingBottom = ''; }
       this.watch.disconnect(); this.lock(false); this.frame = null;
     }
     tell(m) { this.frame.contentWindow.postMessage(m, FROM); }
@@ -98,9 +99,17 @@
       if (name === 'bar' || name === 'mix') document.body.style.paddingBottom = '110px';   // so the end of the page isn't covered
       return d;
     }
-    under() {                                                                  // if the Wix menu is ever set to stay put, sit just below it
-      const m = document.getElementById('SITE_HEADER')?.getBoundingClientRect();
-      return m && scrollY > m.height && m.top >= -1 && m.top < 40 ? Math.max(0, m.bottom) : 0;
+    menu() {                                                                   // where the Wix menu really shows: it can slide or fade away while its box stays put
+      const h = document.getElementById('SITE_HEADER') || document.querySelector('header'); if (!h) return null;
+      const box = h.getBoundingClientRect(), x = [...h.querySelectorAll('nav,h1,h2,h3,button,a,img,svg')].find(e => e.offsetWidth !== 0 && e.getBoundingClientRect().height > 8 && (!e.checkVisibility || e.checkVisibility({ opacityProperty: true, visibilityProperty: true })));
+      return { box, item: x || null, gap: x ? x.getBoundingClientRect().top - box.top : 0 };
+    }
+    under() {                                                                  // if the menu is showing at the top of the window, the tabs sit just below it
+      const m = this.menu(); if (!m || !m.item) return 0;
+      if (scrollY < 5) { this.gaps ??= new WeakMap(); this.gaps.set(m.item, m.gap); }
+      if (scrollY <= m.box.height || m.box.top < -1 || m.box.top > 40) return 0;
+      const was = this.gaps?.get(m.item), bottom = m.box.bottom + (was === undefined ? 0 : m.gap - was);
+      return bottom > 8 && m.item.getBoundingClientRect().bottom > 4 ? Math.round(bottom) : 0;
     }
     pin() {
       const t = this.o.tabs; if (!t || !this.frame) return;
