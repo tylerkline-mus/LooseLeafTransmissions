@@ -27,6 +27,8 @@ h1{font-size:clamp(40px,5.4vw,62px);font-weight:300;font-style:italic;line-heigh
 #now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center}
 #now .k{color:var(--gold);font-weight:500}#now h2{font-size:clamp(21px,2.3vw,27px);font-weight:400;line-height:1.15;margin:2px 0 4px;text-wrap:balance}
 #now p{color:#d5e3df}#now .lk{color:#fff}a.btn{color:inherit;text-decoration:none;display:inline-flex;align-items:center}#now .r{display:flex;flex-wrap:wrap;gap:10px}
+#fo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:16px}#fo>span{color:#d5e3df;margin-right:4px}#fo .btn{min-height:40px;padding:6px 14px}#now{grid-column:2;grid-row:1/span 2}
+#ap{border:0;border-radius:4px;padding:22px;width:min(400px,92vw);color:var(--ink)}#ap::backdrop{background:#000a}#ap h2{font-size:24px;font-weight:400;line-height:1.2}#ap p{color:var(--mid);margin:4px 0 14px}#ap .btn{display:flex;align-items:center;width:100%;min-height:50px;margin-top:8px;justify-content:center}#ap .btn.go{border-color:var(--gold)}
 header .btn:not(.go){border-color:#7fa09b}header .btn:not(.go):hover{border-color:#fff}
 #mo{display:grid;grid-template-columns:repeat(var(--n,40),minmax(0,1fr))}
 
@@ -35,7 +37,7 @@ header .btn:not(.go){border-color:#7fa09b}header .btn:not(.go):hover{border-colo
 #cap{padding:8px 0 10px;color:#d5e3df;font-size:16px;min-height:42px}
 </style>
 <header><div class="w top"><div><h1>micro/Maker</h1><p class="sub">Short conversations on craft, process and the texture of creative life.</p></div>
-<div id="now" aria-live="polite"></div></div>
+<div id="now" aria-live="polite"></div><div id="fo" role="group" aria-label="Follow micro/Maker in your podcast app"></div></div>
 <div id="mo" aria-label="Every episode, oldest to newest"></div><div class="w"><p id="cap"></p><p id="c2" aria-hidden="true"></p></div></header>
 <style>
 nav{border-bottom:1px solid var(--rule);position:sticky;top:0;background:#fff;z-index:5}
@@ -64,22 +66,22 @@ main{padding-top:22px;min-height:60vh}
 @media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.top{gap:12px}.sub{display:none}#now .r{grid-column:1/-1}#now .cp{display:none}nav .w{gap:0 18px}nav button{font-size:17px;min-height:48px}#q{width:100%;margin:0 0 10px;order:9}
 .e{grid-template-columns:44px minmax(0,1fr);align-items:start}.e .n{display:none}.tg{grid-column:2;flex-direction:row;flex-wrap:wrap;justify-content:flex-start}}
 </style>
-<nav><div class="w" id="tabs"></div></nav><main class="w" id="v"></main><div id="toast" role="status"></div>
+<nav><div class="w" id="tabs"></div></nav><main class="w" id="v"></main><div id="toast" role="status"></div><dialog id="ap" aria-labelledby="aph"></dialog>
 <style>
 #bar{position:fixed;inset:auto 0 0;background:var(--deep);color:#fff;z-index:10}#bar[hidden]{display:none}
 #bar .w{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding-block:10px}
 #bar .c{display:flex;gap:6px;align-items:center}#bar .c button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}#bar .c button:hover{background:#ffffff1f}#bar .c .m{background:var(--gold);color:#1a1a1a}#bar .c .m:hover{background:#f4c066}
 #bar svg{width:18px;height:18px;fill:currentColor}#bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}#bs{color:#d5e3df;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sk{width:100%;accent-color:var(--gold);height:20px;margin:0}#sp{border:1px solid #7fa09b;border-radius:3px;min-width:52px;min-height:40px;text-align:center}
+#sk{width:100%;accent-color:var(--gold);height:20px;margin:0}#sp{border:1px solid #7fa09b;border-radius:3px;min-width:52px;min-height:40px;text-align:center}.e2{display:flex;gap:8px}#fb{border:1px solid #7fa09b;border-radius:3px;min-height:40px;padding:0 14px}#fb:hover,#sp:hover{border-color:#fff}
 @media(max-width:600px){#bar .w{gap:2px 12px}#bar .c .x{display:none}}
 </style>
-<div id="bar" hidden><div class="w"><div class="c"><button class="x" id="pv" aria-label="Previous"></button><button class="m" id="pp" aria-label="Play or pause"></button><button id="nx" aria-label="Next"></button></div><div><div id="bt"></div><input id="sk" type="range" min="0" value="0" aria-label="Position in episode"><div id="bs"></div></div><button id="sp" aria-label="Playback speed">1×</button></div></div>
+<div id="bar" hidden><div class="w"><div class="c"><button class="x" id="pv" aria-label="Previous"></button><button class="m" id="pp" aria-label="Play or pause"></button><button id="nx" aria-label="Next"></button></div><div><div id="bt"></div><input id="sk" type="range" min="0" value="0" aria-label="Position in episode"><div id="bs"></div></div><div class="e2"><button id="fb">Follow</button><button id="sp" aria-label="Playback speed">1×</button></div></div></div>
 <style>
 html.flow,html.flow body{overflow:hidden;min-height:0}html.flow body{padding-bottom:28px!important}html.flow nav{position:static}html.flow main{min-height:0}html.flow #bar{display:none}
 .sm,#c2,#qb{display:none}.ar{display:flex;gap:10px}
 @media(max-width:760px){
 .lg{display:none}.sm{display:inline}p.sm{display:block}body{font-size:16px;padding-bottom:120px}.w{padding-inline:16px}
-header{padding-top:12px;position:relative}.top{gap:8px;padding-bottom:12px}h1{font-size:30px}
+header{padding-top:12px;position:relative}#now{grid-column:auto;grid-row:auto}#fo{flex-wrap:nowrap;gap:6px;font-size:15px}#fo>span{white-space:nowrap;margin:0}#fo .btn{flex:1 1 auto;justify-content:center;text-align:center;padding:6px 7px}.top{gap:8px;padding-bottom:12px}h1{font-size:30px}
 #cap{display:none}#c2{display:block;position:absolute;top:18px;right:16px;color:#d5e3df;font-size:15px}
 #now{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}#now .r{grid-column:auto}#now .k{font-size:14.5px;line-height:1.3}#now h2{font-size:19px;line-height:1.2;margin:1px 0 2px}#now p{font-size:15px;line-height:1.35}
 #mo{pointer-events:none}#mo button,#mo .nx{aspect-ratio:auto}#mo .nx{outline-offset:-1px}#mo .on{outline-width:1.5px;outline-offset:-1px}
@@ -93,10 +95,11 @@ main{padding-top:16px}.hd{position:relative;gap:10px;margin-bottom:12px}.hd h2{f
 .pp button{padding:11px 0}.pp b{font-size:18px}.bits{display:none}
 .fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:14px}.fl select{width:100%}
 .long{padding:14px 16px;margin-bottom:12px}
-#bar .w{grid-template:"s s s s" 22px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;padding-block:6px 10px}#bar .c,#bar .w>div:nth-child(2){display:contents}#bar .c .x{display:none}
+.e2{display:contents}#fb{grid-area:f;min-height:32px;padding:0;text-align:center;font-size:15px}#bar .w{grid-template:"s s f f" 34px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;padding-block:6px 10px}#bar .c,#bar .w>div:nth-child(2){display:contents}#bar .c .x{display:none}
 #bar .c .m{grid-area:m;width:48px;height:48px;align-self:center}#nx{grid-area:n;align-self:center}#sp{grid-area:x;align-self:center;min-width:0;min-height:44px}#sk{grid-area:s;height:22px}#bt{grid-area:t;font-size:16px;line-height:1.35}#bs{grid-area:u;font-size:14px;line-height:1.35}
 #toast{bottom:124px;width:max-content}}
-@media(max-width:350px){nav button{font-size:15px}.ch button{font-size:15px}}
+@media(min-width:500px) and (max-width:760px){.ar{position:static}.hd:has(.ar) h2,.hd:has(.ar) h2+p{padding-right:0}}
+@media(max-width:350px){#fo>span{display:none}nav button{font-size:15px}.ch button{font-size:15px}}
 </style>
 <script>(async () => {
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -128,6 +131,7 @@ const told = g => E.filter(e => e.g === g).sort((a, b) => a.c && b.c ? a.c.local
 const ck = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'), tot = l => { const m = Math.round(l.reduce((a, e) => a + e.s, 0) / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' hr' + (m % 60 ? ' ' + m % 60 + ' min' : ''); };
 const cnt = n => n + (n === 1 ? ' episode' : ' episodes'), long = s => Math.floor(s / 3600) ? Math.floor(s / 3600) + ' hr ' + Math.round(s % 3600 / 60) + ' min' : Math.round(s / 60) + ' min';
 const LEN = { s: ['Under 7 minutes', e => e.s < 420], m: ['7 to 12 minutes', e => e.s >= 420 && e.s <= 720], l: ['Over 12 minutes', e => e.s > 720] };
+const FOLLOW = { name: 'micro/Maker', links: [['Apple Podcasts', 'https://podcasts.apple.com/us/podcast/micro-maker-by-loose-leaf-transmissions/id1810316735'], ['Spotify', 'https://open.spotify.com/show/1QvbRGNjetZ0zB5DkvlNbY'], ['Pocket Casts', 'https://pca.st/itunes/1810316735']], feed: 'https://feeds.acast.com/public/shows/micromaker-by-loose-leaf-transmissions' };
 const TABS = [['week', 'This week'], ['ideas', 'Ideas'], ['guests', 'Guests'], ['all', 'All episodes']];
 const ico = p => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${p}"/></svg>`, PLAY = ico('M3 1l11 7-11 7z'), PAUSE = ico('M3 1h4v14H3zM9 1h4v14H9z'), FWD = ico('M2 1l9 7-9 7zM12 1h2v14h-2z'), BACK = ico('M14 1L5 8l9 7zM2 1h2v14H2z');
 
@@ -227,6 +231,14 @@ $('pv').innerHTML = BACK; $('nx').innerHTML = FWD; $('pv').onclick = prev; $('nx
 $('sk').oninput = e => { au.currentTime = +e.target.value; tick(); }; $('sk').onchange = () => $('sk').blur();
 $('sp').onclick = () => { const r = [1, 1.25, 1.5, 2]; au.playbackRate = r[(r.indexOf(au.playbackRate) + 1) % 4]; $('sp').textContent = au.playbackRate + '×'; bar(); };
 
+// ---------- follow in a podcast app: the first two are always in view, the rest open in a small window ----------
+const app = ([n, u], c = '') => `<a class="btn${c}" href="${u}" target="_blank" rel="noopener">${n}</a>`;
+$('fo').innerHTML = '<span>Follow on</span>' + FOLLOW.links.slice(0, 2).map(l => app(l)).join('') + '<button class="btn" data-follow="1">More<span class="lg"> apps</span></button>';
+$('ap').innerHTML = `<h2 id="aph">Follow ${FOLLOW.name}</h2><p>Pick your app, then tap Follow there.</p>${FOLLOW.links.map((l, i) => app(l, i < 2 ? ' go' : '')).join('')}<button class="btn" data-feed="1">Copy the feed link for any other app</button><button class="btn" data-shut="1">Close</button>`;
+$('ap').onclick = e => { if (e.target === $('ap')) $('ap').close(); };
+const follow = () => FLOW ? out({ type: 'follow', ...FOLLOW }) : $('ap').showModal();
+$('fb').onclick = follow;
+
 // ---------- links ----------
 let tt; const toast = t => { if (FLOW) return out({ type: 'toast', t }); $('toast').textContent = t; clearTimeout(tt); tt = setTimeout(() => $('toast').textContent = '', 4500); };
 const go = h => { try { history.replaceState(null, '', '#' + h); } catch {} if (parent !== self) parent.postMessage({ type: 'where', hash: h }, '*'); };
@@ -246,6 +258,9 @@ $('q').oninput = e => { S.q = e.target.value; if (S.tab !== 'all') { S.idea = S.
 document.addEventListener('change', e => { const k = { fi: 'idea', fg: 'g', fl: 'len', fs: 'sort' }[e.target.id]; if (k) { S[k] = e.target.value; draw(); $(e.target.id).focus(); } });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.follow) return follow();
+  if (d.shut) return $('ap').close();
+  if (d.feed) { $('ap').close(); return void navigator.clipboard.writeText(FOLLOW.feed).then(() => toast('Copied. Paste it into your app’s “add by URL” box.'), () => toast(FOLLOW.feed)); }
   if (d.play) { const e = by[d.play]; if (cur() === e) return toggle(); return shown.includes(e) ? start([...shown], shown.indexOf(e)) : start([e], 0); }
   if (d.all) return shown.length && start([...shown], 0);
   if (d.copy) { const u = PAGE + '#' + d.copy; return void navigator.clipboard.writeText(u).then(() => toast('Copied: ' + u), () => toast(u)); }
@@ -262,7 +277,7 @@ document.addEventListener('click', ev => {
 $('mo').onmouseover = e => { const x = by[e.target.dataset.sel]; if (x) $('cap').textContent = `${x.n}. ${x.t}${x.g ? ', ' + x.g : ''}`; }; $('mo').onmouseleave = () => $('cap').textContent = $('cap').dataset.t;
 addEventListener('hashchange', () => route(location.hash));
 addEventListener('message', e => { if (/^https:\/\/([a-z0-9-]+\.)*looseleaftransmissions\.com$/.test(e.origin) && e.data && e.data.type === 'route') route(e.data.hash);
-  if (FLOW && e.source === parent && e.data && e.data.type === 'do') { const { a, v } = e.data; if (a === 'tab') document.querySelector(`nav [data-tab="${v}"]`)?.click(); if (a === 'find') $('qb').click(); if (a === 'toggle' && cur()) toggle(); if (a === 'next') next(); if (a === 'seek') { au.currentTime = +v; tick(); } if (a === 'speed') $('sp').click(); } });
+  if (FLOW && e.source === parent && e.data && e.data.type === 'do') { const { a, v } = e.data; if (a === 'tab') document.querySelector(`nav [data-tab="${v}"]`)?.click(); if (a === 'find') $('qb').click(); if (a === 'toggle' && cur()) toggle(); if (a === 'next') next(); if (a === 'follow') follow(); if (a === 'seek') { au.currentTime = +v; tick(); } if (a === 'speed') $('sp').click(); } });
 route(location.hash);
 const ro = new ResizeObserver(paint); ro.observe($('mo'));
 if (FLOW) new ResizeObserver(outerTabs).observe(document.body);

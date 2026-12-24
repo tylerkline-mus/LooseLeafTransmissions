@@ -7,7 +7,7 @@
 (() => {
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
-    micromaker: ['micro-maker.html?v=4', 'micro/Maker episodes', 'Jost', '#e9ae4a'],
+    micromaker: ['micro-maker.html?v=5', 'micro/Maker episodes', 'Jost', '#e9ae4a'],
     livingclassical: ['living-classical.html?v=4', 'Living Classical episodes', 'Quicksand', '#b8345f']
   };
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
@@ -18,12 +18,15 @@
 .llt-o button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}.llt-o button:focus-visible,.llt-o input:focus-visible{outline:3px solid ${on};outline-offset:2px}
 .llt-tabs{top:0;background:#fff;border-bottom:1px solid #dedede;display:flex;justify-content:space-between;align-items:stretch;padding:0 14px}
 .llt-tabs button{height:46px;min-width:38px;font-size:15px;color:#555;white-space:nowrap;border-bottom:3px solid transparent}.llt-tabs button[aria-pressed=true]{color:#1a1a1a;border-color:${on}}.llt-tabs svg{display:block;margin:auto}
-.llt-bar{bottom:0;background:#14383a;color:#fff;padding:6px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template:"s s s s" 24px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;align-items:center}
+.llt-bar{bottom:0;background:#14383a;color:#fff;padding:6px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template:"s s f f" 34px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;align-items:center}
 .llt-bar .m{grid-area:m;width:48px;height:48px;border-radius:50%;background:#e9ae4a;color:#1a1a1a;display:grid;place-items:center}.llt-bar .n{grid-area:n;width:44px;height:44px;display:grid;place-items:center}.llt-bar .n:disabled{opacity:.35}
 .llt-bar .x{grid-area:x;height:44px;border:1px solid #7fa09b;border-radius:3px;text-align:center}.llt-bar input{grid-area:s;width:100%;height:24px;margin:0;accent-color:#e9ae4a}
+.llt-bar .f{grid-area:f;height:32px;border:1px solid #7fa09b;border-radius:3px;text-align:center;font-size:15px}
 .llt-bar b,.llt-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.llt-bar b{grid-area:t;font-weight:500}.llt-bar span{grid-area:u;font-size:14px;color:#d5e3df}
 .llt-mix{bottom:0;background:#f3f5f8;border-top:1px solid #c9ced6;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.llt-mix iframe{display:block;width:100%;height:70px;border:0}.llt-mix button{height:44px;padding:0 12px;border:1px solid #8a8a8a;border-radius:4px}
-.llt-toast{bottom:130px;margin:auto;width:max-content;max-width:90vw;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:3px;overflow-wrap:anywhere}
+.llt-o.llt-fol{z-index:99992;top:0;bottom:0;background:#000a;display:flex;align-items:flex-end}.llt-fol>div{background:#fff;width:100%;max-height:100%;overflow:auto;padding:20px 18px calc(18px + env(safe-area-inset-bottom));border-radius:10px 10px 0 0}.llt-fol h2{margin:0;font-size:23px;font-weight:400;line-height:1.2}.llt-fol p{margin:4px 0 12px;color:#555;font-weight:400}
+.llt-fol a,.llt-o.llt-fol button{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:8px;border:1px solid #8a9b98;border-radius:3px;color:#1a1a1a;text-decoration:none}.llt-fol a.go{background:#e9ae4a;border-color:#e9ae4a}
+.llt-o.llt-toast{z-index:99993;bottom:130px;margin:auto;width:max-content;max-width:90vw;background:#1a1a1a;color:#fff;padding:10px 18px;border-radius:3px;overflow-wrap:anywhere}
 .llt-pic{top:0;bottom:0;background:#000d;display:grid;place-items:center;padding:12px}.llt-pic img{max-width:100%;max-height:100%}`;
 
   class LltEmbed extends HTMLElement {
@@ -145,10 +148,19 @@
         const t = this.part('mix', 'llt-mix', '<div></div><button>Close</button>'), f = document.createElement('iframe');
         f.allow = 'autoplay; encrypted-media; clipboard-write'; f.title = d.t; f.src = d.src; t.firstChild.replaceChildren(f); t.hidden = false;
         t.lastChild.onclick = () => { t.firstChild.replaceChildren(); t.hidden = true; this.tell({ type: 'do', a: 'closed' }); };
+      } else if (d.type === 'follow') {
+        const t = this.part('fol', 'llt-fol', '<div role="dialog" aria-modal="true"><h2></h2><p>Pick your app, then tap Follow there.</p><nav></nav><button>Copy the feed link for any other app</button><button>Close</button></div>'), [h, , n, c, x] = t.firstChild.children;
+        const shut = () => { t.hidden = true; };
+        h.textContent = 'Follow ' + d.name; t.firstChild.setAttribute('aria-label', h.textContent);
+        n.replaceChildren(...d.links.filter(l => /^https:\/\//.test(l[1])).map(([label, u], i) => { const a = document.createElement('a'); a.textContent = label; a.href = u; a.target = '_blank'; a.rel = 'noopener'; if (i < 2) a.className = 'go'; a.onclick = shut; return a; }));
+        const say = m => this.draw({ type: 'toast', t: m });
+        c.onclick = () => { shut(); navigator.clipboard.writeText(d.feed).then(() => say('Copied. Paste it into your app\u2019s \u201cadd by URL\u201d box.'), () => say(d.feed)); };
+        x.onclick = shut; t.onclick = e => { if (e.target === t) shut(); }; t.onkeydown = e => { if (e.key === 'Escape') shut(); };
+        t.hidden = false; x.focus({ preventScroll: true });
       } else if (d.type === 'player') {
-        const t = this.part('bar', 'llt-bar', `<input type="range" min="0" step="1" aria-label="Position in episode"><button class="m"></button><b></b><span></span><button class="n" aria-label="Next">${svg(ICON.next)}</button><button class="x" aria-label="Playback speed"></button>`);
-        const [sk, m, b, s, n, x] = t.children, go = (a, v) => this.tell({ type: 'do', a, v });
-        if (!m.onclick) { t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Player'); m.onclick = () => go('toggle'); n.onclick = () => go('next'); x.onclick = () => go('speed'); sk.oninput = () => { this.held = Date.now(); }; sk.onchange = () => { this.held = 0; go('seek', +sk.value); }; }
+        const t = this.part('bar', 'llt-bar', `<input type="range" min="0" step="1" aria-label="Position in episode"><button class="m"></button><b></b><span></span><button class="n" aria-label="Next">${svg(ICON.next)}</button><button class="x" aria-label="Playback speed"></button><button class="f">Follow</button>`);
+        const [sk, m, b, s, n, x, w] = t.children, go = (a, v) => this.tell({ type: 'do', a, v });
+        if (!m.onclick) { t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Player'); m.onclick = () => go('toggle'); n.onclick = () => go('next'); x.onclick = () => go('speed'); w.onclick = () => go('follow'); sk.oninput = () => { this.held = Date.now(); }; sk.onchange = () => { this.held = 0; go('seek', +sk.value); }; }
         if (this.playing !== d.on) { this.playing = d.on; m.innerHTML = svg(d.on ? ICON.pause : ICON.play); m.setAttribute('aria-label', d.on ? 'Pause' : 'Play'); }
         b.textContent = d.t; s.textContent = d.s; n.disabled = !d.next; x.textContent = d.rate + '\u00d7'; sk.max = d.max; if (!(this.held > Date.now() - 3000)) sk.value = d.at;
       }
