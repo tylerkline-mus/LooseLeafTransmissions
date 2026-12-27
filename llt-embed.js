@@ -8,7 +8,7 @@
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
     micromaker: ['micro-maker.html?v=5', 'micro/Maker episodes', 'Jost', '#e9ae4a'],
-    livingclassicalradio: ['living-classical.html?v=6', 'Living Classical episodes', 'Quicksand', '#b8345f']
+    livingclassicalradio: ['living-classical.html?v=7', 'Living Classical episodes', 'Quicksand', '#b8345f']
   };
   PAGES.livingclassical = PAGES.livingclassicalradio;                         // works at either address
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
