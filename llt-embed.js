@@ -8,8 +8,9 @@
   const FROM = 'https://tylerkline-mus.github.io', BASE = FROM + '/LooseLeafTransmissions/';
   const PAGES = {
     micromaker: ['micro-maker.html?v=5', 'micro/Maker episodes', 'Jost', '#e9ae4a'],
-    livingclassical: ['living-classical.html?v=4', 'Living Classical episodes', 'Quicksand', '#b8345f']
+    livingclassicalradio: ['living-classical.html?v=5', 'Living Classical episodes', 'Quicksand', '#b8345f']
   };
+  PAGES.livingclassical = PAGES.livingclassicalradio;                         // works at either address
   const good = h => /^#[a-z0-9-]+$/i.test(h) ? h : '';
   const ICON = { play: 'M3 1l11 7-11 7z', pause: 'M3 1h4v14H3zM9 1h4v14H9z', next: 'M2 1l9 7-9 7zM12 1h2v14h-2z' };
   const svg = p => `<svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -18,6 +19,7 @@
 .llt-o button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}.llt-o button:focus-visible,.llt-o input:focus-visible{outline:3px solid ${on};outline-offset:2px}
 .llt-tabs{top:0;background:#fff;border-bottom:1px solid #dedede;display:flex;justify-content:space-between;align-items:stretch;padding:0 14px}
 .llt-tabs button{height:46px;min-width:38px;font-size:15px;color:#555;white-space:nowrap;border-bottom:3px solid transparent}.llt-tabs button[aria-pressed=true]{color:#1a1a1a;border-color:${on}}.llt-tabs svg{display:block;margin:auto}
+@media(max-width:350px){.llt-tabs{padding:0 10px}.llt-tabs button{min-width:0;font-size:12.5px;letter-spacing:-.01em}}
 .llt-bar{bottom:0;background:#14383a;color:#fff;padding:6px 16px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template:"s s f f" 34px "m t n x" auto "m u n x" auto/48px minmax(0,1fr) 44px 48px;gap:0 8px;align-items:center}
 .llt-bar .m{grid-area:m;width:48px;height:48px;border-radius:50%;background:#e9ae4a;color:#1a1a1a;display:grid;place-items:center}.llt-bar .n{grid-area:n;width:44px;height:44px;display:grid;place-items:center}.llt-bar .n:disabled{opacity:.35}
 .llt-bar .x{grid-area:x;height:44px;border:1px solid #7fa09b;border-radius:3px;text-align:center}.llt-bar input{grid-area:s;width:100%;height:24px;margin:0;accent-color:#e9ae4a}

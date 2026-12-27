@@ -38,13 +38,14 @@ dialog{border:0;padding:0;max-width:min(96vw,1000px);max-height:94vh;background:
 .top{margin-bottom:22px}.top h1{font-weight:500;font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}.top p{color:var(--mid);font-size:18px}
 .now{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:22px 36px;align-items:center}.now.lg{grid-template-columns:270px minmax(0,1fr)}.now .pic img{width:100%}.now h2{margin:2px 0 10px}.now .btn{margin-top:14px}.now .who{margin-bottom:16px}
 .find{background:#23314b;color:#fff;margin:34px 0 38px;padding:24px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 36px;align-items:center;border-radius:4px}.find h2{font-size:24px}.find p{color:#d3dae6;margin-top:4px}.find input{width:100%;min-height:54px;border:0;border-radius:4px;padding:8px 16px;background:#fff;color:var(--ink);font-size:18px}
+.dv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}.dv a{border:1px solid #cfd5d8;border-radius:4px;padding:14px 16px;color:inherit;text-decoration:none;line-height:1.4}.dv a:hover{border-color:var(--ink)}.dv b{display:block;font-weight:600;font-size:17.5px}.dv a:hover b{text-decoration:underline;text-underline-offset:3px}.dv span{display:block;color:var(--mid);font-size:15px;margin-top:3px}
 .sec{margin-top:40px}.sec .hd{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 48px}.two h2{font-size:23px}.two .hd{flex-wrap:nowrap}.hd .btn{flex:none}.two .nm{columns:auto;margin:0}.rec{grid-template-columns:repeat(3,minmax(0,1fr))}
 #ph{height:70px}.mx{width:100%}
 #pl{z-index:3;background:#fff}#pl[hidden]{display:none}#pl iframe{display:block;width:100%;height:70px;border:0}#pl.in{position:absolute}#pl.in .btn{display:none}
 #pl.low:not([hidden]){position:fixed;inset:auto 0 0;background:#f3f5f8;border-top:1px solid #c9ced6;z-index:6;padding:9px 20px;display:grid;grid-template-columns:minmax(0,960px) auto;gap:14px;align-items:center;justify-content:center}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#161616;color:#fff;padding:10px 18px;border-radius:4px;z-index:9;max-width:92vw;overflow-wrap:anywhere}#toast:empty{display:none}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:760px){nav .w{gap:0 12px;justify-content:space-between}nav em{display:none}.now,.now.lg,.find,.two{grid-template-columns:minmax(0,1fr)}.now.lg .pic{width:150px}.find{padding:20px 18px}.rec{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:14px;white-space:nowrap;letter-spacing:-.01em}.ll li{grid-template-columns:36px minmax(0,1fr)}.ll .no{display:none}.ll .e2{display:inline;font-weight:600}#pl.low{padding:8px 10px;gap:8px}#pl.low .btn{padding-inline:12px}}
+@media(max-width:760px){nav .w{gap:0 12px;justify-content:space-between}nav em{display:none}.now,.now.lg,.find,.two{grid-template-columns:minmax(0,1fr)}.now.lg .pic{width:150px}.dv{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}.dv a{padding:12px 13px}.dv b{font-size:16.5px;line-height:1.3}.find{padding:20px 18px}.rec{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:14px;white-space:nowrap;letter-spacing:-.01em}.ll li{grid-template-columns:36px minmax(0,1fr)}.ll .no{display:none}.ll .e2{display:inline;font-weight:600}#pl.low{padding:8px 10px;gap:8px}#pl.low .btn{padding-inline:12px}}
 @media(max-width:374px){.two .hd{flex-wrap:wrap}.nm button,.now span,.say span,.find h2{white-space:normal!important}.find input{font-size:16px;padding-inline:10px}.sp a{white-space:normal}.w{padding-inline:14px}nav .w{gap:0 6px}nav button{font-size:13px}}
 html.flow,html.flow body{overflow:hidden;min-height:0}html.flow body{padding-bottom:28px!important}html.flow nav{position:static}html.flow main{min-height:0}html.flow #pl{display:none!important}
 </style></head><body>
@@ -54,7 +55,7 @@ html.flow,html.flow body{overflow:hidden;min-height:0}html.flow body{padding-bot
 <div id="toast" role="status"></div>
 <script>(async () => {
 const STORE = 'https://living-classical.tylerklinemusic.workers.dev';                      // collages and write-ups added in the backstage
-const PAGE = 'https://www.looseleaftransmissions.com/livingclassical', SITE = 'https://www.looseleaftransmissions.com', MIX = '/looseleaftransmissions/';
+const PAGE = 'https://www.looseleaftransmissions.com/livingclassicalradio', SITE = 'https://www.looseleaftransmissions.com', MIX = '/looseleaftransmissions/';
 const FILES = ['https://raw.githubusercontent.com/tylerkline-mus/LooseLeafTransmissions/main/living-classical.json', 'living-classical.json'];   // first one updates soonest
 const LOGO = 'assets/living-classical-logo-512.jpg';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -104,10 +105,13 @@ const tile = s => `<button data-d="${s.d}"><span class="t ${s.img.t ? '' : 'lo'}
 const lead = () => add(NOW.d, 7) > day(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) ? 'This week’s episode' : 'Most recent episode';
 const count = (attr, l) => `<div class="nm">${l.map(([n, c]) => `<button data-${attr}="${esc(n)}"><span>${esc(n)}</span><i>${c}<span class="vh"> ${c === 1 ? 'piece' : 'pieces'}</span></i></button>`).join('')}</div>`;
 const most = f => { const m = {}; PC.forEach(p => f(p).forEach(n => { if (n) m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8); };
+const DOORS = [['Learn more', 'About the show and its host', SITE + '/living-classical-about'], ['Find your station', 'On the air weekly across the U.S.', SITE + '/living-classical-listen'], ['Submit your music', 'New releases, for airplay consideration', SITE + '/living-classical-submit'], ['Stay updated', 'New episodes and news by email', 'https://looseleaftransmissions.beehiiv.com/subscribe']];
+const doors = `<div class="dv" role="navigation" aria-label="More about Living Classical">${DOORS.map(([t, x, u]) => `<a href="${u}" ${u.startsWith(SITE) ? 'target="_top"' : 'target="_blank" rel="noopener"'}><b>${t}</b><span>${x}</span></a>`).join('')}</div>`;
 function home() {
   const s = NOW, b = s.img.b, sec = (t, tab, all, x) => `<section><div class="hd" style="margin-bottom:14px"><h2>${t}</h2><button class="btn" data-tab="${tab}">${all}</button></div>${x}</section>`;
   return `<div class="top"><h1>Living Classical</h1><p>With Tyler Kline. Exploring the full spectrum of classical music being made today.</p></div>
   <section class="now ${b ? '' : 'lg'}"><div class="pic">${b ? im(s, 'b') : `<img src="${LOGO}" alt="Living Classical">`}</div><div><p class="ep">${lead()} · ${ep(s)}</p><h2>${esc(wk(s.d))}</h2><p class="who">Music by ${join(names(s).map(link))}.</p>${player(s)}<button class="btn" data-tab="week">Playlist and notes</button></div></section>
+  ${doors}
   <section class="find"><div><h2>Heard something you loved?</h2><p>Search every piece played on the show.</p></div><input id="q2" type="search" placeholder="Piece, composer, performer or label" aria-label="Find a piece, composer, performer, album or label"></section>
   <div class="sec">${sec('Recent episodes', 'all', `All ${AIR.length} episodes`, `<div class="gr rec">${AIR.slice(1, 7).map(tile).join('')}</div>`)}</div>
   <div class="sec two">${sec('Most played composers', 'comp', 'All composers', count('g', most(p => p.by))) + sec('Most played labels', 'lab', 'All labels', count('lb', most(p => p.l === 'Self-published' ? [] : [p.l])))}</div>${soon()}`;
