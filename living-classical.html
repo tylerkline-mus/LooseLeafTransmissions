@@ -40,6 +40,7 @@ dialog{border:0;padding:0;max-width:min(96vw,1000px);max-height:94vh;background:
 .find{background:#23314b;color:#fff;margin:34px 0 38px;padding:24px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px 36px;align-items:center;border-radius:4px}.find h2{font-size:24px}.find p{color:#d3dae6;margin-top:4px}.find input{width:100%;min-height:54px;border:0;border-radius:4px;padding:8px 16px;background:#fff;color:var(--ink);font-size:18px}
 .dv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:32px}.dv a{border:1px solid #cfd5d8;border-radius:4px;padding:14px 16px;color:inherit;text-decoration:none;line-height:1.4}.dv a:hover{border-color:var(--ink)}.dv b{display:block;font-weight:600;font-size:17.5px}.dv a:hover b{text-decoration:underline;text-underline-offset:3px}.dv span{display:block;color:var(--mid);font-size:15px;margin-top:3px}
 .sec{margin-top:40px}.sec .hd{margin-bottom:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 48px}.two h2{font-size:23px}.two .hd{flex-wrap:nowrap}.hd .btn{flex:none}.two .nm{columns:auto;margin:0}.rec{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two .hd{min-height:44px}.su{color:var(--mid);font-size:15.5px;margin:-8px 0 6px}.nm small{display:block;color:var(--mid);font-size:14.5px;line-height:1.4}.tri .nm button{line-height:1.45}@media(min-width:960px){.two.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px}}
 #ph{height:70px}.mx{width:100%}
 #pl{z-index:3;background:#fff}#pl[hidden]{display:none}#pl iframe{display:block;width:100%;height:70px;border:0}#pl.in{position:absolute}#pl.in .btn{display:none}
 #pl.low:not([hidden]){position:fixed;inset:auto 0 0;background:#f3f5f8;border-top:1px solid #c9ced6;z-index:6;padding:9px 20px;display:grid;grid-template-columns:minmax(0,960px) auto;gap:14px;align-items:center;justify-content:center}
@@ -107,14 +108,21 @@ const count = (attr, l) => `<div class="nm">${l.map(([n, c]) => `<button data-${
 const most = f => { const m = {}; PC.forEach(p => f(p).forEach(n => { if (n) m[n] = (m[n] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8); };
 const DOORS = [['Learn more', 'About the show and its host', SITE + '/living-classical-about'], ['Find your station', 'On the air weekly across the U.S.', SITE + '/living-classical-listen'], ['Submit your music', 'New releases, for airplay consideration', SITE + '/living-classical-submit'], ['Stay updated', 'New episodes and news by email', 'https://looseleaftransmissions.beehiiv.com/subscribe']];
 const doors = `<div class="dv" role="navigation" aria-label="More about Living Classical">${DOORS.map(([t, x, u]) => `<a href="${u}" ${u.startsWith(SITE) ? 'target="_top"' : 'target="_blank" rel="noopener"'}><b>${t}</b><span>${x}</span></a>`).join('')}</div>`;
+const first = {}; [...AIR].reverse().forEach(s => names(s).forEach(n => first[n.replace(/ \(.*/, '')] ??= s.d));   // the first show each composer was in
+const fresh = () => AIR.flatMap(s => names(s).filter(n => first[n.replace(/ \(.*/, '')] === s.d).map(n => [n, s])).slice(0, 6);
+const rota = () => {                                                                       // albums heard in more than one show over the last 13 weeks
+  const m = new Map(); AIR.slice(0, 13).forEach(s => s.p.forEach(p => { if (p.a) (m.get(p.a) || m.set(p.a, { l: p.l, on: new Set() }).get(p.a)).on.add(s.d); }));
+  return [...m].filter(x => x[1].on.size > 1).sort((a, b) => b[1].on.size - a[1].on.size).slice(0, 6);
+};
+const pair = (attr, v, a, b) => `<button ${attr}="${esc(v)}"><span>${esc(a)}<small>${esc(b)}</small></span></button>`;
 function home() {
-  const s = NOW, b = s.img.b, sec = (t, tab, all, x) => `<section><div class="hd" style="margin-bottom:14px"><h2>${t}</h2><button class="btn" data-tab="${tab}">${all}</button></div>${x}</section>`;
+  const s = NOW, b = s.img.b, sec = (t, tab, all, x, sub = '') => `<section><div class="hd" style="margin-bottom:14px"><h2>${t}</h2>${tab ? `<button class="btn" data-tab="${tab}">${all}</button>` : ''}</div>${sub ? `<p class="su">${sub}</p>` : ''}${x}</section>`, al = rota();
   return `<div class="top"><h1>Living Classical</h1><p>With Tyler Kline. Exploring the full spectrum of classical music being made today.</p></div>
   <section class="now ${b ? '' : 'lg'}"><div class="pic">${b ? im(s, 'b') : `<img src="${LOGO}" alt="Living Classical">`}</div><div><p class="ep">${lead()} · ${ep(s)}</p><h2>${esc(wk(s.d))}</h2><p class="who">Music by ${join(names(s).map(link))}.</p>${player(s)}<button class="btn" data-tab="week">Playlist and notes</button></div></section>
   ${doors}
   <section class="find"><div><h2>Heard something you loved?</h2><p>Search every piece played on the show.</p></div><input id="q2" type="search" placeholder="Piece, composer, performer or label" aria-label="Find a piece, composer, performer, album or label"></section>
   <div class="sec">${sec('Recent episodes', 'all', `All ${AIR.length} episodes`, `<div class="gr rec">${AIR.slice(1, 7).map(tile).join('')}</div>`)}</div>
-  <div class="sec two">${sec('Most played composers', 'comp', 'All composers', count('g', most(p => p.by))) + sec('Most played labels', 'lab', 'All labels', count('lb', most(p => p.l === 'Self-published' ? [] : [p.l])))}</div>${soon()}`;
+  <div class="sec two${al.length ? ' tri' : ''}">${sec('New to the show', 'comp', 'See all<span class="vh"> composers</span>', `<div class="nm">${fresh().map(([n, x]) => pair('data-g', n, n, ep(x))).join('')}</div>`, 'Composers heard for the first time') + (al.length ? sec('In rotation', '', '', `<div class="nm">${al.map(([a, x]) => pair('data-al', a, a, x.l)).join('')}</div>`, 'Albums heard in several recent episodes') : '') + sec('Labels', 'lab', 'See all<span class="vh"> labels</span>', count('lb', most(p => p.l === 'Self-published' ? [] : [p.l])), 'Most played so far')}</div>${soon()}`;
 }
 function post(s) {
   const i = AIR.indexOf(s), b = im(s, 'b'), any = s.img.h1 || s.img.h2, who = `<p class="say">Music by ${join(names(s).map(link))}.</p>`;
@@ -191,6 +199,7 @@ document.addEventListener('click', e => {
   else if (d.d) { S.tab = 'week'; S.d = d.d; S.hit = d.hit ? +d.hit : -1; open(); }
   else if (d.tab) { S.tab = d.tab; S.g = S.lb = ''; S.hit = -1; S.d = NOW.d; open(); }
   else if ('lb' in d) { S.tab = 'lab'; S.lb = d.lb; S.hit = -1; open(); }
+  else if (d.al) { S.q = $('q').value = d.al; S.hit = -1; view(); jump(0, true); }
   else if ('g' in d) { S.tab = 'comp'; S.g = d.g; S.hit = -1; open(); }
   else if (d.arch) { S.arch = d.arch; view(); go(); }
 });
